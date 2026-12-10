@@ -635,96 +635,32 @@ Tại thời điểm cập nhật tài liệu, dự án vẫn đang trong giai �
 | ---------------------- | -------------------------- | ------------------------------------------------ |
 | S3 Hosting             | Chưa thực hiện             | Triển khai frontend lên S3                       |
 | Backend source code    | Chưa tổ chức               | Tách và lưu mã Lambda vào repository             |
-| CloudWatch             | Chưa hoàn thiện minh chứng | Tổng hợp log và theo dõi hoạt động               |
 | Hiệu ứng điều hòa 3D   | Đang phát triển            | Thể hiện trực quan các chế độ                    |
 | Lịch sử cảm biến       | Mới lưu DynamoDB           | Xây dựng chức năng truy vấn và hiển thị lịch sử  |
 | Kiểm thử tổng thể      | Chưa hoàn thành            | Kiểm thử toàn bộ luồng từ simulator đến frontend |
 | Bảo mật API            | Cần cải thiện              | Xem xét xác thực và phân quyền                   |
-| Tối ưu chi phí         | Chưa có báo cáo cuối cùng  | Theo dõi và tổng hợp chi phí AWS                 |
 | Tài liệu và minh chứng | Đang bổ sung               | Hoàn thiện sơ đồ, ảnh chụp và báo cáo            |
 
 ---
 
-## 14. Hạn chế và hướng khắc phục
-
-### 14.1. Chưa sử dụng thiết bị phần cứng thực tế
-
-**Hạn chế:**
-
-Các thiết bị hiện được mô phỏng bằng Python. Do đó, kết quả chưa phản ánh đầy đủ độ trễ, nhiễu và sự cố có thể xảy ra trong môi trường IoT thực tế.
-
-**Hướng khắc phục:**
-
-Có thể tích hợp ESP32 và các cảm biến thực tế trong giai đoạn tiếp theo để kiểm tra khả năng hoạt động với phần cứng.
-
+## 14. Những hạn chế hiện tại của project
 ### 14.2. Dữ liệu cảm biến được tạo ngẫu nhiên
-
-**Hạn chế:**
-
-Dữ liệu hiện tại được tạo bởi Simulator nên chưa phản ánh điều kiện nhiệt độ và độ ẩm thực tế của phòng học.
-
-**Hướng khắc phục:**
-
-Tích hợp cảm biến vật lý và xây dựng cơ chế kiểm tra tính hợp lệ của dữ liệu trước khi lưu trữ.
-
 ### 14.3. Chưa có cơ chế xác thực người dùng
-
-**Hạn chế:**
-
-API hiện tập trung vào chức năng điều khiển thiết bị và chưa xây dựng hệ thống đăng nhập, xác thực và phân quyền người dùng hoàn chỉnh.
-
-**Hướng khắc phục:**
-
-Có thể bổ sung cơ chế xác thực phù hợp, giới hạn quyền điều khiển và bảo vệ API.
-
 ### 14.4. Hiệu ứng 3D chưa phản ánh đầy đủ chế độ điều hòa
+Đầu tiên là Project của tụi em hiện tại có tích hợp hiển thị trạng thái bật tắt của máy lạnh nhưng chỉ dừng lại ở việc là hiển thị màu sắc thay đổi khi bật tắt thôi chứ chưa thể hiện rõ các hiệu ứng Cool, Dry, Fan và Auto của máy lạnh. Hạn chế thứ hai đó là Frontend của tụi em hiện tại chạy trên máy tính cá nhân bằng Vite development server và chưa triển khai frontend lên môi trường Cloud. Thứ ba là khi chạy project thì tụi em thấy độ trễ khi mà tương tác từ dashboard với lớp học còn khá là chậm, ví dụ như em thực hiện bật đèn thì phải khoảng 10 giây sau mới thấy rõ sự thay đổi, mặc dù ghi log theo thời gian thực ở vscode thì hiển thị ngay nhưng mà ở dao diện thì em thấy khá là chậm
 
-**Hạn chế:**
+## 15. Kế hoạch phát triển tiếp theo của nhóm
 
-Mô hình hiện hiển thị trạng thái bật/tắt và nhiệt độ cài đặt, nhưng các chế độ Cool, Dry, Fan và Auto chưa có hiệu ứng trực quan khác biệt hoàn chỉnh.
-
-**Hướng khắc phục:**
-
-Xây dựng hiệu ứng luồng khí, màu sắc và chuyển động riêng cho từng chế độ bằng Three.js.
-
-### 14.5. Chưa triển khai frontend lên môi trường Cloud
-
-**Hạn chế:**
-
-Frontend hiện chạy trên máy tính cá nhân bằng Vite development server.
-
-**Hướng khắc phục:**
-
-Triển khai frontend lên Amazon S3 để người dùng có thể truy cập từ trình duyệt mà không cần chạy development server trên máy cá nhân.
-
-### 14.6. Chưa có báo cáo hiệu năng và chi phí đầy đủ
-
-**Hạn chế:**
-
-Chưa có số liệu kiểm thử dài hạn về độ trễ, thông lượng, độ ổn định và chi phí vận hành.
-
-**Hướng khắc phục:**
-
-Sử dụng CloudWatch để tổng hợp log và metrics, thực hiện kiểm thử trong một khoảng thời gian xác định, sau đó lập bảng tổng hợp chi phí AWS.
-
----
-
-## 15. Kế hoạch phát triển tiếp theo
-
-| Giai đoạn          | Công việc                                            |
-| ------------------ | ---------------------------------------------------- |
-| Hoàn thiện Week 3  | Hoàn thiện mô hình 3D và hiệu ứng thiết bị           |
-| Hoàn thiện Week 3  | Triển khai frontend lên S3                           |
-| Hoàn thiện backend | Tổ chức mã Lambda trong repository                   |
-| Week 4             | Kiểm thử toàn bộ hệ thống                            |
-| Week 4             | Hoàn thiện CloudWatch và đánh giá chi phí            |
-| Week 4             | Hoàn thiện sơ đồ kiến trúc và báo cáo                |
-| Week 4             | Chuẩn bị ảnh minh chứng và video demo tối đa 10 phút |
-
----
-
+| Công việc                                            |
+| ---------------------------------------------------- |
+| Hoàn thiện mô hình 3D và hiệu ứng thiết bị           |
+| Triển khai frontend lên S3                           |
+| Tổ chức mã Lambda trong repository                   |
+| Kiểm thử toàn bộ hệ thống                            |
+| Hoàn thiện CloudWatch và đánh giá chi phí            |
+| Hoàn thiện sơ đồ kiến trúc và báo cáo                |
+| Chuẩn bị ảnh minh chứng và video demo tối đa 10 phút |
 ## 16. Quản lý chi phí AWS
-
 Dự án ưu tiên sử dụng các dịch vụ serverless và hạn chế tài nguyên có chi phí duy trì cao.
 
 Các lựa chọn thiết kế:
@@ -734,34 +670,7 @@ Các lựa chọn thiết kế:
 - Chạy Python Simulator trên máy tính cá nhân thay vì triển khai EC2.
 - Hạn chế tần suất gửi dữ liệu cảm biến.
 - Không sử dụng NAT Gateway, RDS hoặc EC2 trong kiến trúc hiện tại.
-
-**Chi phí thực tế:** Chưa có số liệu tổng kết chính thức. Chi phí cần được kiểm tra trong AWS Billing/Cost Management và đối chiếu với giới hạn của AWS Academy Learner Lab trước khi báo cáo.
-
-Việc sử dụng Learner Lab không đồng nghĩa với việc mọi dịch vụ đều miễn phí hoặc không có giới hạn.
-
----
-
-## 17. Minh chứng và tài liệu báo cáo
-
-Các minh chứng cần được bổ sung vào thư mục `docs/`:
-
-- Sơ đồ kiến trúc AWS.
-- Ảnh chụp 4 Things trong AWS IoT Core.
-- Ảnh chụp Named Shadows.
-- Ảnh kết nối MQTT của Python Simulator.
-- Ảnh kết quả điều khiển thiết bị.
-- Ảnh DynamoDB chứa dữ liệu cảm biến.
-- Ảnh cấu hình và kết quả Lambda.
-- Ảnh API Gateway.
-- Ảnh giao diện Digital Twin 3D.
-- Ảnh kết quả kiểm thử tổng thể.
-- Báo cáo chi phí AWS.
-
-Các ảnh minh chứng cần thể hiện đúng kết quả thực tế, kèm thời điểm thực hiện và AWS Region khi phù hợp. Không đưa thông tin bí mật hoặc private key vào tài liệu công khai.
-
----
-
-## 18. Kết luận
+## 17. Kết luận
 
 Dự án đã xây dựng được nền tảng Digital Twin cho phòng học thông qua việc tích hợp Python Device Simulator, AWS IoT Core Device Shadow, AWS Lambda, API Gateway, DynamoDB và giao diện 3D Three.js.
 
@@ -770,10 +679,7 @@ Các chức năng quan trọng như kết nối MQTT/TLS, đồng bộ desired/r
 Tuy nhiên, hệ thống vẫn cần hoàn thiện một số thành phần như triển khai frontend lên S3, tổ chức source code backend, xây dựng hiệu ứng trực quan đầy đủ cho điều hòa, kiểm thử tổng thể, bổ sung minh chứng và đánh giá chi phí.
 
 Mục tiêu của giai đoạn tiếp theo là hoàn thiện một hệ thống Digital Twin có thể trình diễn xuyên suốt từ thiết bị mô phỏng, AWS Cloud đến giao diện web 3D, đồng thời đáp ứng các yêu cầu báo cáo của học phần Cloud Computing.
-
----
-
-## 19. Repository
+## 18. Repository
 
 GitHub: [https://github.com/MaDaiVi/FinalProject_Cloud_Computing](https://github.com/MaDaiVi/FinalProject_Cloud_Computing)
 
