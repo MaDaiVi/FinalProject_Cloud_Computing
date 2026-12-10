@@ -1,6 +1,5 @@
 # A Classroom Digital Twin: Device Shadow and 3D Visualization
 
-\<p align="center">   \<strong>Cloud Computing – Final Project\</strong>\<br>   \<strong>Học kỳ 1 – Năm học 2026–2027\</strong> \</p>
 
 ## 1. Thông tin dự án
 
