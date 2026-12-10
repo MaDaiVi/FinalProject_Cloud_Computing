@@ -3,9 +3,6 @@ import { initDashboard } from './dashboard.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-// ===============================
-// 1. KHỞI TẠO SCENE
-// ===============================
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xc9d9e8);
 
@@ -29,7 +26,6 @@ renderer.toneMappingExposure = 1.2;
 document.querySelector('#app').appendChild(renderer.domElement);
 initDashboard();
 
-// Điều khiển xoay và phóng to mô hình
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.target.set(0, 1.5, 0);
@@ -37,9 +33,7 @@ controls.maxPolarAngle = Math.PI / 2.05;
 controls.minDistance = 7;
 controls.maxDistance = 25;
 
-// ===============================
-// 2. ÁNH SÁNG
-// ===============================
+
 scene.add(new THREE.AmbientLight(0xffffff, 1.5));
 
 const sunlight = new THREE.DirectionalLight(0xffffff, 2);
@@ -48,9 +42,7 @@ sunlight.castShadow = true;
 sunlight.shadow.mapSize.set(2048, 2048);
 scene.add(sunlight);
 
-// ===============================
-// 3. HÀM TẠO KHỐI HỘP
-// ===============================
+
 function createBox(name, width, height, depth, x, y, z, color) {
     const geometry = new THREE.BoxGeometry(width, height, depth);
     const material = new THREE.MeshStandardMaterial({
@@ -68,37 +60,26 @@ function createBox(name, width, height, depth, x, y, z, color) {
     return mesh;
 }
 
-// ===============================
-// 4. SÀN VÀ TƯỜNG LỚP HỌC
-// ===============================
 createBox('Floor', 12, 0.25, 9, 0, -0.125, 0, 0xc5b9a5);
 
-// Tường phía sau
+
 createBox('Back wall', 12, 4, 0.2, 0, 2, -4.5, 0xe8edf2);
 
-// Tường bên trái
+
 createBox('Left wall', 0.2, 4, 9, -6, 2, 0, 0xdce6ef);
 
-// Tường bên phải (để mở một phần tầm nhìn)
 createBox('Right wall', 0.2, 4, 9, 6, 2, 0, 0xdce6ef);
 
-// Bục giảng
 createBox('Teacher platform', 3, 0.25, 1.2, 0, 0.25, -3.5, 0x9cabb9);
 
-// Bảng
 createBox('Blackboard', 5, 1.5, 0.12, 0, 2.2, -4.32, 0x234b49);
 
-// Viền bảng
+
 createBox('Board frame', 5.2, 1.7, 0.08, 0, 2.2, -4.42, 0x795b3c);
 
-// ===============================
-// 5. BÀN VÀ GHẾ HỌC SINH
-// ===============================
 function createDesk(x, z, index) {
-    // Mặt bàn
     createBox(`Desk ${index}`, 1.5, 0.12, 0.85, x, 1.25, z, 0xc18b54);
 
-    // Chân bàn
     const legPositions = [
         [-0.62, -0.32],
         [0.62, -0.32],
@@ -115,12 +96,10 @@ function createDesk(x, z, index) {
         );
     });
 
-    // Ghế phía sau bàn
     createBox(`Chair seat ${index}`, 0.85, 0.12, 0.65, x, 0.75, z + 1.1, 0x4d7895);
     createBox(`Chair back ${index}`, 0.85, 0.8, 0.1, x, 1.15, z + 1.42, 0x4d7895);
 }
 
-// Tạo 6 bộ bàn ghế
 let deskIndex = 1;
 
 for (const z of [-1.8, 0.4, 2.6]) {
@@ -129,14 +108,10 @@ for (const z of [-1.8, 0.4, 2.6]) {
     }
 }
 
-// Bàn giáo viên
 createBox('Teacher desk', 2.2, 0.15, 0.9, 0, 1, -2.5, 0x805b3c);
 createBox('Teacher desk leg', 0.15, 0.9, 0.15, -0.85, 0.5, -2.5, 0x555b62);
 createBox('Teacher desk leg', 0.15, 0.9, 0.15, 0.85, 0.5, -2.5, 0x555b62);
 
-// ===============================
-// 6. HỆ THỐNG ĐÈN
-// ===============================
 const lightGroup = new THREE.Group();
 lightGroup.name = 'Classroom-Light-01';
 
