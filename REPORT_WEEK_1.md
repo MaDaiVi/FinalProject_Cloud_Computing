@@ -5,9 +5,11 @@
 **GVHD** — Huỳnh Xuân Phụng  
 **Ngày thực hành có minh chứng** — 10/12/2026
 
-## 1. Mục tiêu
+## 1. Em làm gì trong tuần 1?
 
-Xác định kiến trúc bản sao số của phòng học, đối chiếu tên thiết bị và dữ liệu với mã nguồn nhóm, kiểm tra môi trường AWS Academy Learner Lab và tạo bucket S3 để chuẩn bị triển khai frontend.
+Đề tài của nhóm em là dựng một phòng học 3D, trong đó đèn và máy điều hòa có thể điều khiển từ web, còn nhiệt độ và độ ẩm được cập nhật từ hai cảm biến mô phỏng. Trong tuần đầu, em đọc README và mã nguồn của nhóm để hiểu từng phần trao đổi dữ liệu với nhau như thế nào. Sau đó em mở Learner Lab của mình, kiểm tra Region và tạo thử bucket S3 để chuẩn bị cho phần web.
+
+Điều em cần nắm rõ trước khi chạy hệ thống là sự khác nhau giữa **lệnh người dùng vừa gửi** và **trạng thái thiết bị đã xác nhận**. Nếu người dùng bấm bật đèn trong lúc bộ mô phỏng đang tắt, hệ thống có thể lưu yêu cầu bật nhưng vẫn phải đợi thiết bị phản hồi. Đây là lý do nhóm dùng Device Shadow và cũng là tình huống em muốn kiểm tra khi chạy bộ mô phỏng.
 
 ## 2. Kiến trúc dự kiến
 
@@ -34,24 +36,42 @@ Khi người dùng bật đèn, API ghi `desired.power = "ON"`. Bộ mô phỏng
 
 Tham chiếu [README](README.md), [cấu hình bộ mô phỏng](simulator/device_simulator.py), [cấu hình MQTT](simulator/mqtt_client.py) và [dashboard](frontend/src/dashboard.js).
 
-## 3. Thực hành AWS Learner Lab
+## 3. Thao tác trên AWS Learner Lab
 
-1. **Mở Console và xác nhận Region.** Phiên thực hành ngày 10/12/2026 hiển thị US East (N. Virginia), mã `us-east-1`. Ảnh 01 ghi nhận Region và Account ID.
-2. **Khai báo tag S3.** Trên form tạo bucket, nhập `Project=ClassroomDigitalTwin` và `Owner` theo mã sinh viên. Ảnh 02 ghi lại hai trường trước khi tạo. Cần bổ sung ảnh trang chi tiết để xác nhận giá trị đã lưu.
-3. **Xác nhận tạo bucket.** AWS Console báo tạo thành công `classroom-twin-w1`. Tab Objects hiển thị 0 object tại thời điểm chụp. Phần triển khai web trên S3 nằm trong kế hoạch tích hợp.
-4. **Chuẩn bị đăng ký thiết bị.** Theo cấu hình dùng chung, đăng ký bốn Thing, chọn named shadow `deviceState` và tạo một chứng chỉ X.509 riêng cho mỗi Thing bằng tùy chọn Auto-generate. Kết quả trên Lab cá nhân sẽ được cập nhật khi có ảnh tab Things, Shadows và Certificates. Kiểm thử MQTT cần thêm log chạy bộ mô phỏng.
+### 3.1. Kiểm tra tài khoản và Region
 
-## 4. Minh chứng và nhật ký
+Ngày 10/12/2026, em mở AWS Console từ Learner Lab và kiểm tra Region ở thanh trên cùng. Console hiển thị **US East (N. Virginia), mã `us-east-1`**. Em dùng Region này vì cấu hình IoT Core trong mã nhóm cũng đặt ở `us-east-1`. Ảnh 01 ghi lại Region và Account ID của phiên thực hành để khi đối chiếu kết quả có thể xác định đúng môi trường AWS.
 
-| Minh chứng | Thời điểm theo tên ảnh | Nội dung |
+### 3.2. Tạo bucket S3 và khai báo tag
+
+Trong Amazon S3, em chọn **Create bucket**, đặt tên `classroom-twin-w1` và khai báo hai tag trên form tạo. Tag `Project=ClassroomDigitalTwin` giúp nhận diện tài nguyên của đề tài. Tag `Owner` ghi mã sinh viên của người thực hiện. Ảnh 02 lưu lại hai giá trị em đã nhập. Để xác nhận chúng đã được lưu, cần bổ sung ảnh mục Tags trong trang chi tiết của bucket.
+
+Sau khi em gửi form, Console hiển thị thông báo tạo bucket thành công. Em mở tab **Objects** và thấy số lượng đối tượng là **0**, như trong Ảnh 03. Kết quả của bước này là có bucket S3 cho phần nền tảng. Khi đến tuần tích hợp, nhóm sẽ build frontend, đưa các tệp đã build lên S3 và kiểm tra trình duyệt có gọi được API từ địa chỉ web triển khai hay không.
+
+### 3.3. Chuẩn bị cấu hình IoT Core
+
+Em đối chiếu tên của bốn Thing với mã bộ mô phỏng vì tên Thing được dùng để tạo đường dẫn topic MQTT. Trong cấu hình của nhóm, bốn Thing dùng cùng tên shadow `deviceState`. Shadow vẫn thuộc riêng từng Thing, nên dữ liệu nhiệt độ và độ ẩm nằm ở hai Thing tương ứng.
+
+Với mỗi Thing, quy trình dự kiến là tạo named shadow, chọn **Auto-generate** để cấp chứng chỉ riêng, rồi gắn IoT policy cho các thao tác MQTT cần thiết. Chứng chỉ xác thực thiết bị khi kết nối. Policy quy định thiết bị được phép thực hiện thao tác nào trên các topic tương ứng. Ảnh Things, Shadows và Certificates sẽ dùng để xác nhận từng bước tạo tài nguyên. Log MQTT sẽ dùng để xác nhận kết nối và trao đổi trạng thái sau khi chạy bộ mô phỏng.
+
+## 4. Minh chứng và nhật ký tuần 1
+
+| Ảnh | Mốc theo tên ảnh | Nội dung có thể đối chiếu |
 | --- | --- | --- |
-| Ảnh 01 | 10/12/2026 12:20:05 | Account ID và Region trên Console |
-| Ảnh 02 | 10/12/2026 12:23:28 | Trường Project và Owner trên form S3 |
-| Ảnh 03 | 10/12/2026 12:24:17 | Tạo bucket thành công, 0 object |
+| 01 | 10/12/2026 12:20:05 | Region và Account ID trên AWS Console |
+| 02 | 10/12/2026 12:23:28 | Hai tag được nhập trên form tạo S3 |
+| 03 | 10/12/2026 12:24:17 | Thông báo tạo bucket thành công và 0 object |
 
-Ảnh gốc giữ để nộp riêng cho giảng viên vì có thông tin tài khoản hoặc sinh viên. Các mốc trên là thời điểm theo tên ảnh. Nhật ký cần bổ sung giờ bắt đầu, giờ kết thúc, công việc và số giờ thực tế của từng thành viên để đối chiếu yêu cầu tối thiểu 8 giờ/người/tuần. Bổ sung kết quả dọn tài nguyên sau buổi cùng chi phí Lab quan sát được khi có minh chứng.
+Ảnh gốc có thông tin tài khoản hoặc sinh viên được lưu riêng để nộp cho giảng viên. Giờ trong bảng lấy theo tên ảnh. Nhật ký làm việc cần ghi giờ thực tế của từng thành viên.
 
+| Ngày | Người thực hiện | Công việc và kết quả | Thời lượng thực tế |
+| --- | --- | --- | --- |
+| 10/12/2026 | Người thực hành trên Lab cá nhân | Xác nhận Region, khai báo tag và tạo bucket S3. Xem Ảnh 01–03. | Chờ bổ sung từ nhật ký |
 
-## 5. Mốc tuần 2
+Khi tổng hợp nhật ký tuần, nhóm sẽ cộng giờ riêng cho mỗi người để đối chiếu yêu cầu tối thiểu 8 giờ/người. Kết quả dọn tài nguyên và chi phí Lab được bổ sung theo ảnh hoặc log của buổi thực hành. Nhóm dùng AI để tham khảo thao tác AWS, đối chiếu cấu hình và hỗ trợ diễn đạt báo cáo.
 
-Xác minh bốn Thing, named shadow, chứng chỉ và IoT policy trên Lab. Chạy bộ mô phỏng, ghi lại một lượt điều khiển đèn từ `desired` qua `delta` đến `reported`, rồi kiểm tra số đo từ cảm biến xuất hiện trong DynamoDB. Lưu ảnh hoặc log có mốc thời gian cho từng ca kiểm thử.
+## 5. Kết quả và bước tiếp theo
+
+Tuần 1 đã có sơ đồ kiến trúc, bảng cấu hình thiết bị theo mã nhóm và minh chứng tạo bucket S3 trên Learner Lab. Em sẽ bổ sung minh chứng Thing, shadow và chứng chỉ theo kết quả thực tế trên Lab của mình.
+
+Ca kiểm thử đầu tiên ở tuần 2 là bật đèn. Em sẽ ghi thời điểm gửi `desired`, kiểm tra bộ mô phỏng có nhận `delta` hay không và đối chiếu lúc `reported` được cập nhật trên shadow. Với luồng cảm biến, em sẽ đối chiếu một số đo trong log mô phỏng với bản ghi có cùng thiết bị và thời điểm trong DynamoDB. Hai ca này cho phép kiểm tra riêng đường điều khiển thiết bị và đường lưu dữ liệu cảm biến trước khi ghép giao diện 3D.
