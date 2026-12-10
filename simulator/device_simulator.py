@@ -7,12 +7,9 @@ import sys
 from pathlib import Path
 from mqtt_client import IoTShadowClient
 
-
-# Thư mục gốc dự án
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CERTIFICATE_ROOT = PROJECT_ROOT / "certificates"
 
-# Cấu hình 4 thiết bị
 DEVICES = {
     "Classroom-Light-01": {
         "type": "light",
@@ -141,16 +138,13 @@ def main():
 
     signal.signal(signal.SIGINT, shutdown)
 
-    # Kết nối lần lượt 4 thiết bị
     for device_name, config in DEVICES.items():
         client = create_client(device_name, config)
         client.connect()
         time.sleep(1)
 
-    # Chờ MQTT kết nối và đăng ký topic
     time.sleep(3)
 
-    # Yêu cầu trạng thái Shadow hiện tại
     for client in clients.values():
         client.request_shadow()
 
@@ -158,13 +152,11 @@ def main():
     print("Nhấn Ctrl + C để dừng.\n")
 
     while running:
-        # Cảm biến nhiệt độ
         temperature = simulate_temperature()
         clients["Classroom-Temperature-01"].publish_reported(
             temperature
         )
 
-        # Cảm biến độ ẩm
         humidity = simulate_humidity()
         clients["Classroom-Humidity-01"].publish_reported(
             humidity
@@ -175,7 +167,6 @@ def main():
             f"Độ ẩm: {humidity['humidity']} %"
         )
 
-        # Gửi dữ liệu cảm biến mỗi 30 giây
         time.sleep(30)
 
 

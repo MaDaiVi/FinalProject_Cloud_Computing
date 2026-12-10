@@ -270,6 +270,5 @@ export function initDashboard() {
 
     refreshDashboard();
 
-    // Đồng bộ trạng thái định kỳ mỗi 10 giây
     setInterval(refreshDashboard, 10000);
 }

@@ -157,34 +157,27 @@ for (const x of [-3, 0, 3]) {
 }
 
 scene.add(lightGroup);
-// Ánh sáng chiếu toàn bộ phòng học
+
 const classroomLight = new THREE.PointLight(0xffe6b0, 35, 15);
 classroomLight.position.set(0, 3.5, 0);
 scene.add(classroomLight);
 
-// Đồng bộ trạng thái đèn với mô hình 3D
 window.updateClassroomLight = function (power, brightness) {
     const isOn = power === 'ON';
     const level = Math.max(0, Math.min(100, Number(brightness ?? 70)));
 
-    // Điều chỉnh ánh sáng trong phòng
     classroomLight.intensity = isOn
         ? 35 * (level / 100)
         : 0;
 
-    // Điều chỉnh độ phát sáng của bóng đèn
     lampMaterial.emissiveIntensity = isOn
         ? 1.5 * (level / 100)
         : 0;
 
-    // Đổi màu bóng đèn khi bật/tắt
     lampMaterial.color.set(isOn ? 0xfff4ce : 0x777777);
     lampMaterial.emissive.set(isOn ? 0xffe6a0 : 0x000000);
 };
 
-// ===============================
-// 7. ĐIỀU HÒA
-// ===============================
 const acGroup = new THREE.Group();
 acGroup.name = 'Classroom-AC-01';
 
@@ -211,7 +204,6 @@ acVent.position.set(0, 2.9, -4.15);
 acGroup.add(acVent);
 
 scene.add(acGroup);
-// Màn hình nhiệt độ trên điều hòa
 const acScreen = new THREE.Mesh(
     new THREE.BoxGeometry(0.55, 0.18, 0.035),
     new THREE.MeshBasicMaterial({ color: 0x263b53 })
@@ -220,7 +212,6 @@ const acScreen = new THREE.Mesh(
 acScreen.position.set(0.65, 3.17, -3.98);
 scene.add(acScreen);
 
-// Chữ nhiệt độ hiển thị trên màn hình 3D
 const acTemperatureCanvas = document.createElement('canvas');
 acTemperatureCanvas.width = 256;
 acTemperatureCanvas.height = 128;
@@ -242,7 +233,6 @@ const acTemperatureLabel = new THREE.Mesh(
 acTemperatureLabel.position.set(0.65, 3.17, -3.955);
 scene.add(acTemperatureLabel);
 
-// Hàm đồng bộ điều hòa với AWS
 window.updateClassroomAC = function(power, temperature, mode) {
     const isOn = power === 'ON';
 
@@ -269,9 +259,6 @@ window.updateClassroomAC = function(power, temperature, mode) {
     acTemperatureTexture.needsUpdate = true;
 };
 
-// ===============================
-// 8. CẢM BIẾN NHIỆT ĐỘ
-// ===============================
 const temperatureSensor = createBox(
     'Classroom-Temperature-01',
     0.35, 0.35, 0.2,
@@ -279,7 +266,6 @@ const temperatureSensor = createBox(
     0xe85d5d
 );
 
-// Cảm biến độ ẩm
 const humiditySensor = createBox(
     'Classroom-Humidity-01',
     0.35, 0.35, 0.2,
@@ -287,16 +273,11 @@ const humiditySensor = createBox(
     0x398bd4
 );
 
-// ===============================
-// 9. MẶT ĐẤT VÀ LƯỚI THAM CHIẾU
-// ===============================
 const grid = new THREE.GridHelper(30, 30, 0x718096, 0xb5c0cc);
 grid.position.y = -0.27;
 scene.add(grid);
 
-// ===============================
-// 10. ANIMATION LOOP
-// ===============================
+
 function animate() {
     requestAnimationFrame(animate);
     controls.update();
@@ -305,9 +286,7 @@ function animate() {
 
 animate();
 
-// ===============================
-// 11. RESPONSIVE
-// ===============================
+
 window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();

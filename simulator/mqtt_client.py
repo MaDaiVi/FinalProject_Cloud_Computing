@@ -6,11 +6,9 @@ import time
 import paho.mqtt.client as mqtt
 
 
-# AWS IoT Core endpoint - Region us-east-1
 AWS_IOT_ENDPOINT = "a3cjm7eb71cw86-ats.iot.us-east-1.amazonaws.com"
 AWS_IOT_PORT = 8883
 
-# Named Shadow
 SHADOW_NAME = "deviceState"
 
 
@@ -34,7 +32,6 @@ class IoTShadowClient:
             protocol=mqtt.MQTTv311,
         )
 
-        # Xác thực bằng certificate riêng của thiết bị
         self.client.tls_set(
             ca_certs=root_ca_path,
             certfile=certificate_path,
