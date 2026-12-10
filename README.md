@@ -1,6 +1,5 @@
 # A Classroom Digital Twin: Device Shadow and 3D Visualization
 
-
 ## 1. Thông tin dự án
 
 | Thông tin            | Nội dung                                                     |
@@ -670,3 +669,9 @@ GitHub: [https://github.com/MaDaiVi/FinalProject_Cloud_Computing](https://github
 **Course:** Cloud Computing – HK1 2026–2027
 
 **Instructor:** TS.Huỳnh Xuân Phụng
+## Một số hình ảnh liên quan đến project
+<img width="1897" height="945" alt="image" src="https://github.com/user-attachments/assets/02671acb-31b9-4a5e-acb4-f49cddf3cb91" />
+
+<img width="1915" height="977" alt="image" src="https://github.com/user-attachments/assets/bc3dd2ae-d9e8-4185-bc59-774f3ad08d60" />
+
+
