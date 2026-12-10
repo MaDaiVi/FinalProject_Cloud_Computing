@@ -7,18 +7,16 @@
 | -------------------- | ------------------------------------------------------------ |
 | Tên dự án            | A Classroom Digital Twin: Device Shadow and 3D Visualization |
 | Môn học              | Cloud Computing                                              |
-| Giảng viên hướng dẫn | Huỳnh Xuân Phụng                                             |
-| Hình thức thực hiện  | Nhóm 2 người                                                      |
+| Giảng viên hướng dẫn | TS.Huỳnh Xuân Phụng                                             |
+| Hình thức thực hiện  | Nhóm 2 người                                                 |
 | Nền tảng Cloud       | Amazon Web Services (AWS)                                    |
 | Khu vực triển khai   | US East (N. Virginia) – `us-east-1`                          |
-| Giai đoạn            | Phase 1 – Working Prototype                                  |
 | Thời gian thực hiện  | 4 tuần theo kế hoạch dự án                                   |
 
 ## 2. Giới thiệu dự án
-
 ### 2.1. Tổng quan
 
-Dự án xây dựng một mô hình Digital Twin (bản sao kỹ thuật số) của một phòng học, trong đó các thiết bị vật lý hoặc thiết bị mô phỏng được đồng bộ trạng thái với hệ thống trên nền tảng AWS.
+Dự án xây dựng một mô hình Digital Twin của một phòng học, trong đó các thiết bị vật lý hoặc thiết bị mô phỏng được đồng bộ trạng thái với hệ thống trên nền tảng AWS.
 
 Hệ thống mô phỏng các thiết bị trong phòng học gồm:
 
@@ -44,17 +42,6 @@ Dự án hướng đến các mục tiêu:
 7. Lưu trữ dữ liệu cảm biến bằng Amazon DynamoDB.
 8. Xây dựng giao diện Digital Twin 3D bằng Three.js.
 9. Tạo khả năng điều khiển thiết bị từ giao diện web và quan sát sự thay đổi trạng thái.
-
-### 2.3. Phạm vi thực hiện
-
-Trong giai đoạn Phase 1, dự án tập trung xây dựng một phiên bản hoạt động được (Working Prototype), chứng minh khả năng kết nối và đồng bộ giữa thiết bị mô phỏng, AWS Cloud và giao diện 3D.
-
-Hệ thống sử dụng AWS IoT Core, Lambda, API Gateway, DynamoDB và dự kiến sử dụng S3 để triển khai giao diện web.
-
-AWS IoT TwinMaker không được sử dụng trong dự án.
-
----
-
 ## 3. Kiến trúc hệ thống
 
 ### 3.1. Sơ đồ kiến trúc
@@ -621,11 +608,7 @@ http://localhost:5173/
 - DynamoDB `ClassroomSensorHistory`.
 - API Gateway `ClassroomDigitalTwinAPI`.
 
-Cần bảo đảm Lambda có quyền truy cập IoT Data Plane và DynamoDB thông qua IAM execution role phù hợp.
-
-**Bảo mật:** Không commit private key, certificate, thông tin xác thực AWS hoặc các file cấu hình chứa secret lên GitHub.
-
----
+Do là vấn đề bảo mật nên em sẽ không commit private key, certificate, thông tin xác thực AWS hoặc các file cấu hình chứa secret lên GitHub.
 
 ## 13. Những phần chưa hoàn thành
 
@@ -641,12 +624,8 @@ Tại thời điểm cập nhật tài liệu, dự án vẫn đang trong giai �
 | Bảo mật API            | Cần cải thiện              | Xem xét xác thực và phân quyền                   |
 | Tài liệu và minh chứng | Đang bổ sung               | Hoàn thiện sơ đồ, ảnh chụp và báo cáo            |
 
----
 
 ## 14. Những hạn chế hiện tại của project
-### 14.2. Dữ liệu cảm biến được tạo ngẫu nhiên
-### 14.3. Chưa có cơ chế xác thực người dùng
-### 14.4. Hiệu ứng 3D chưa phản ánh đầy đủ chế độ điều hòa
 Đầu tiên là Project của tụi em hiện tại có tích hợp hiển thị trạng thái bật tắt của máy lạnh nhưng chỉ dừng lại ở việc là hiển thị màu sắc thay đổi khi bật tắt thôi chứ chưa thể hiện rõ các hiệu ứng Cool, Dry, Fan và Auto của máy lạnh. Hạn chế thứ hai đó là Frontend của tụi em hiện tại chạy trên máy tính cá nhân bằng Vite development server và chưa triển khai frontend lên môi trường Cloud. Thứ ba là khi chạy project thì tụi em thấy độ trễ khi mà tương tác từ dashboard với lớp học còn khá là chậm, ví dụ như em thực hiện bật đèn thì phải khoảng 10 giây sau mới thấy rõ sự thay đổi, mặc dù ghi log theo thời gian thực ở vscode thì hiển thị ngay nhưng mà ở dao diện thì em thấy khá là chậm
 
 ## 15. Kế hoạch phát triển tiếp theo của nhóm
