@@ -1,6 +1,5 @@
 # A Classroom Digital Twin: Device Shadow and 3D Visualization
 
-
 ## 1. Thông tin dự án
 
 | Thông tin            | Nội dung                                                     |
@@ -346,17 +345,18 @@ Ví dụ bản ghi độ ẩm:
 }
 ```
 
-### Kết quả ghi nhận
+### Kết quả ghi nhận thực tế ở AWS
+Dữ liệu như là nhiệt độ và độ ẩm được gửi theo kiểu real time và ghi nhận ở DynamoDB.
+Cách cụ thể để xem được dữ liệu được ghi lại này là: Vào DynamoDB ->Chọn Explore Items rồi chọn ClassroomSensorHistory->Sau đó tiếp tục nhìn vào dưới phần Table: ClassroomSensorHistory - Items returned để xem các giá trị dữ liệu được trả về. Do là độ ẩm trả ra nhiều quá không thấy được luôn phần của nhiệt độ, nên là thầy có thể check dữ liệu nhiệt độ trả về bằng cách vào Filter ->Chọn deviceId -> Chọn Equals to-> Nhập Value là Classroom-Temperature-01 và chọn Run để xem dữ liệu trả về ở phần Table: ClassroomSensorHistory.
 
-Trong lần kiểm tra DynamoDB đã ghi nhận 9 bản ghi:
+Cụ thể các giá trị mà chúng em ghi nhận được như sau
 
-| Thiết bị           | Số bản ghi quan sát được | Một số giá trị mẫu              |
-| ------------------ | -----------------------: | ------------------------------- |
-| Temperature Sensor |                        5 | 27.6, 28.5, 28.1, 27.0, 31.2 °C |
-| Humidity Sensor    |                        4 | 76.7, 61.5, 51.1, 77.0 %        |
-| Tổng               |                        9 | 9 bản ghi                       |
+| Thiết bị           | Số bản ghi quan sát được tại thời điểm hoàn thành readme này | Một số giá trị mẫu              |
+| ------------------ | -----------------------------------------------------------: | ------------------------------- |
+| Temperature Sensor |                                                           50 | 27.6, 28.5, 28.1, 27.0, 31.2 °C |
+| Humidity Sensor    |                                                           50 | 76.7, 61.5, 51.1, 77.0 %        |
 
-Đây là số bản ghi được quan sát tại một thời điểm trong quá trình thử nghiệm, không phải tổng số dữ liệu của toàn bộ dự án.
+Đây là số bản ghi được quan sát tại một thời điểm trong quá trình thử nghiệm, cụ thể là em lấy 5 bản ghi đầu tiên để dẫn chứng số liệu
 
 ---
 
@@ -669,3 +669,9 @@ GitHub: [https://github.com/MaDaiVi/FinalProject_Cloud_Computing](https://github
 **Course:** Cloud Computing – HK1 2026–2027
 
 **Instructor:** TS.Huỳnh Xuân Phụng
+## Một số hình ảnh liên quan đến project
+<img width="1897" height="945" alt="image" src="https://github.com/user-attachments/assets/02671acb-31b9-4a5e-acb4-f49cddf3cb91" />
+
+<img width="1915" height="977" alt="image" src="https://github.com/user-attachments/assets/bc3dd2ae-d9e8-4185-bc59-774f3ad08d60" />
+
+
