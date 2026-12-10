@@ -51,7 +51,6 @@ Tham chiếu [README](README.md), [cấu hình bộ mô phỏng](simulator/devic
 
 Ảnh gốc giữ để nộp riêng cho giảng viên vì có thông tin tài khoản hoặc sinh viên. Các mốc trên là thời điểm theo tên ảnh. Nhật ký cần bổ sung giờ bắt đầu, giờ kết thúc, công việc và số giờ thực tế của từng thành viên để đối chiếu yêu cầu tối thiểu 8 giờ/người/tuần. Bổ sung kết quả dọn tài nguyên sau buổi cùng chi phí Lab quan sát được khi có minh chứng.
 
-AI hỗ trợ đối chiếu README, hướng dẫn thao tác AWS và soạn báo cáo. Kết quả thực hành trên Lab được ghi theo ảnh và log của phiên thực hiện.
 
 ## 5. Mốc tuần 2
 
