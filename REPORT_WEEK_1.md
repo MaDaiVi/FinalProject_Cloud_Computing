@@ -5,9 +5,9 @@
 **GVHD** — Huỳnh Xuân Phụng  
 **Ngày thực hành có minh chứng** — 10/12/2026
 
-## 1. Em làm gì trong tuần 1?
+## 1. Mục tiêu và phạm vi tuần 1
 
-Đề tài của nhóm em là dựng một phòng học 3D, trong đó đèn và máy điều hòa có thể điều khiển từ web, còn nhiệt độ và độ ẩm được cập nhật từ hai cảm biến mô phỏng. Trong tuần đầu, em đọc README và mã nguồn của nhóm để hiểu từng phần trao đổi dữ liệu với nhau như thế nào. Sau đó em mở Learner Lab của mình, kiểm tra Region và tạo thử bucket S3 để chuẩn bị cho phần web.
+Đề tài của nhóm em là dựng một phòng học 3D, trong đó đèn và máy điều hòa có thể điều khiển từ web, còn nhiệt độ và độ ẩm được cập nhật từ hai cảm biến mô phỏng. Trong tuần đầu, em đọc README và mã nguồn của nhóm để hiểu từng phần trao đổi dữ liệu với nhau như thế nào. Sau đó em mở Learner Lab của mình, kiểm tra Region và tạo thử bucket S3 để chuẩn bị cho phần web. Báo cáo này ghi tiến độ trên Lab cá nhân đến ngày 10/12/2026. README và mã trong repo là tài liệu thiết kế dùng chung của nhóm.
 
 Điều em cần nắm rõ trước khi chạy hệ thống là sự khác nhau giữa **lệnh người dùng vừa gửi** và **trạng thái thiết bị đã xác nhận**. Nếu người dùng bấm bật đèn trong lúc bộ mô phỏng đang tắt, hệ thống có thể lưu yêu cầu bật nhưng vẫn phải đợi thiết bị phản hồi. Đây là lý do nhóm dùng Device Shadow và cũng là tình huống em muốn kiểm tra khi chạy bộ mô phỏng.
 
@@ -15,7 +15,7 @@
 
 ```mermaid
 flowchart LR
-    S3[Amazon S3] -.-> Web[Web Three.js]
+    S3[Amazon S3] -.->|Triển khai ở tuần tích hợp| Web[Web Three.js]
     Web <-->|GET và PUT| API[API Gateway]
     API <--> Control[Lambda ClassroomDeviceAPI]
     Control <-->|Đọc shadow và ghi desired| IoT[IoT Core và Device Shadow]
@@ -25,7 +25,7 @@ flowchart LR
     Sensor --> DB[(DynamoDB ClassroomSensorHistory)]
 ```
 
-Khi người dùng bật đèn, API ghi `desired.power = "ON"`. Bộ mô phỏng nhận `delta` nếu trạng thái yêu cầu khác trạng thái hiện tại, sau đó gửi `reported.power = "ON"`. Web đọc lại shadow để cập nhật mô hình 3D. Với cảm biến, IoT Rule chuyển dữ liệu đến Lambda để lưu lịch sử vào DynamoDB.
+Khi người dùng bật đèn, API ghi `desired.power = "ON"`. Bộ mô phỏng nhận `delta` nếu trạng thái yêu cầu khác trạng thái hiện tại, sau đó gửi `reported.power = "ON"`. Theo thiết kế, web đọc trạng thái `reported` để cập nhật mô hình 3D sau khi thiết bị xác nhận. Khi kiểm thử ở tuần 2, em sẽ dùng tài liệu shadow và log MQTT để đối chiếu việc thiết bị nhận và thực hiện lệnh. Với cảm biến, IoT Rule chuyển dữ liệu đến Lambda để lưu lịch sử vào DynamoDB.
 
 | Thing | Named shadow | Trường trạng thái |
 | --- | --- | --- |
@@ -35,6 +35,10 @@ Khi người dùng bật đèn, API ghi `desired.power = "ON"`. Bộ mô phỏng
 | `Classroom-Humidity-01` | `deviceState` | `humidity` |
 
 Tham chiếu [README](README.md), [cấu hình bộ mô phỏng](simulator/device_simulator.py), [cấu hình MQTT](simulator/mqtt_client.py) và [dashboard](frontend/src/dashboard.js).
+
+### Phạm vi triển khai trên Learner Lab
+
+Kiến trúc dùng IoT Core, Lambda, API Gateway, DynamoDB và S3. Bộ mô phỏng Python dự kiến chạy trên máy cá nhân, nên thiết kế hiện tại không cần máy EC2 hay VPC riêng. Các Lambda sẽ dùng quyền `LabRole` được cấp trong Learner Lab nếu cấu hình của lớp hỗ trợ. Mỗi buổi, nhóm lưu minh chứng trước khi dọn tài nguyên và kết thúc phiên.
 
 ## 3. Thao tác trên AWS Learner Lab
 
@@ -62,13 +66,13 @@ Với mỗi Thing, quy trình dự kiến là tạo named shadow, chọn **Auto-
 | 02 | 10/12/2026 12:23:28 | Hai tag được nhập trên form tạo S3 |
 | 03 | 10/12/2026 12:24:17 | Thông báo tạo bucket thành công và 0 object |
 
-Ảnh gốc có thông tin tài khoản hoặc sinh viên được lưu riêng để nộp cho giảng viên. Giờ trong bảng lấy theo tên ảnh. Nhật ký làm việc cần ghi giờ thực tế của từng thành viên.
+Ảnh gốc có thông tin tài khoản hoặc sinh viên được lưu riêng để nộp cho giảng viên. Sơ đồ và bảng cấu hình nằm trong báo cáo này. Các liên kết mã nguồn ở mục 2 trỏ tới các tệp tương ứng trên cùng nhánh Git. Giờ trong bảng lấy theo tên ảnh. Nhật ký làm việc cần ghi giờ thực tế của từng thành viên.
 
 | Ngày | Người thực hiện | Công việc và kết quả | Thời lượng thực tế |
 | --- | --- | --- | --- |
 | 10/12/2026 | Người thực hành trên Lab cá nhân | Xác nhận Region, khai báo tag và tạo bucket S3. Xem Ảnh 01–03. | Chờ bổ sung từ nhật ký |
 
-Khi tổng hợp nhật ký tuần, nhóm sẽ cộng giờ riêng cho mỗi người để đối chiếu yêu cầu tối thiểu 8 giờ/người. Kết quả dọn tài nguyên và chi phí Lab được bổ sung theo ảnh hoặc log của buổi thực hành. Nhóm dùng AI để tham khảo thao tác AWS, đối chiếu cấu hình và hỗ trợ diễn đạt báo cáo.
+Khi tổng hợp nhật ký tuần, nhóm sẽ cộng giờ riêng cho mỗi người để đối chiếu yêu cầu tối thiểu 8 giờ/người. Tại thời điểm chốt bản này, kết quả dọn tài nguyên và chi phí Lab đang chờ minh chứng. Chi phí cuối đợt sẽ được ghi theo số thực tế trong Learner Lab. Nhóm dùng AI để tham khảo thao tác AWS, đối chiếu cấu hình và hỗ trợ diễn đạt báo cáo.
 
 ## 5. Kết quả và bước tiếp theo
 
