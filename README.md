@@ -7,11 +7,13 @@
 | -------------------- | ------------------------------------------------------------ |
 | Tên dự án            | A Classroom Digital Twin: Device Shadow and 3D Visualization |
 | Môn học              | Cloud Computing                                              |
-| Giảng viên hướng dẫn | TS.Huỳnh Xuân Phụng                                             |
+| Giảng viên hướng dẫn | TS.Huỳnh Xuân Phụng                                          |
 | Hình thức thực hiện  | Nhóm 2 người                                                 |
 | Nền tảng Cloud       | Amazon Web Services (AWS)                                    |
 | Khu vực triển khai   | US East (N. Virginia) – `us-east-1`                          |
 | Thời gian thực hiện  | 4 tuần theo kế hoạch dự án                                   |
+| Sinh viên thực hiện  | Mã Đại Vĩ 24110067                                           |
+| Sinh viên thực hiện  | Nguyễn Đặng Gia Bảo 24110007                                 |
 
 ## 2. Giới thiệu dự án
 ### 2.1. Tổng quan
