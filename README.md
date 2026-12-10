@@ -668,4 +668,4 @@ GitHub: [https://github.com/MaDaiVi/FinalProject_Cloud_Computing](https://github
 
 **Course:** Cloud Computing – HK1 2026–2027
 
-**Instructor:** Huỳnh Xuân Phụng
+**Instructor:** TS.Huỳnh Xuân Phụng
