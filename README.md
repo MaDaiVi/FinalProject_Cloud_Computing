@@ -9,7 +9,7 @@
 | Tên dự án            | A Classroom Digital Twin: Device Shadow and 3D Visualization |
 | Môn học              | Cloud Computing                                              |
 | Giảng viên hướng dẫn | Huỳnh Xuân Phụng                                             |
-| Hình thức thực hiện  | Cá nhân                                                      |
+| Hình thức thực hiện  | Nhóm 2 người                                                      |
 | Nền tảng Cloud       | Amazon Web Services (AWS)                                    |
 | Khu vực triển khai   | US East (N. Virginia) – `us-east-1`                          |
 | Giai đoạn            | Phase 1 – Working Prototype                                  |
