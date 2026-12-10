@@ -56,7 +56,7 @@ Sau khi em gửi form, Console hiển thị thông báo tạo bucket thành côn
 
 Em đối chiếu tên của bốn Thing với mã bộ mô phỏng vì tên Thing được dùng để tạo đường dẫn topic MQTT. Trong cấu hình của nhóm, bốn Thing dùng cùng tên shadow `deviceState`. Shadow vẫn thuộc riêng từng Thing, nên dữ liệu nhiệt độ và độ ẩm nằm ở hai Thing tương ứng.
 
-Với mỗi Thing, quy trình dự kiến là tạo named shadow, chọn **Auto-generate** để cấp chứng chỉ riêng, rồi gắn IoT policy cho các thao tác MQTT cần thiết. Chứng chỉ xác thực thiết bị khi kết nối. Policy quy định thiết bị được phép thực hiện thao tác nào trên các topic tương ứng. Trong lần kiểm tra bổ sung trên AWS Console, danh sách Things hiển thị đủ bốn thiết bị ở mục 2. Tab Device Shadows của từng Thing hiển thị một named shadow `deviceState`, và tab Certificates hiển thị một chứng chỉ gắn kèm cho mỗi Thing. Ảnh 04–06 ghi lại danh sách Things và các tab của đèn làm minh chứng. Việc chứng chỉ xuất hiện trong Console xác nhận liên kết với Thing. Kết quả chạy MQTT cần được kiểm tra bằng bộ mô phỏng và lưu log riêng.
+Với mỗi Thing, quy trình dự kiến là tạo named shadow, chọn **Auto-generate** để cấp chứng chỉ riêng, rồi gắn IoT policy cho các thao tác MQTT cần thiết. Chứng chỉ xác thực thiết bị khi kết nối. Policy quy định thiết bị được phép thực hiện thao tác nào trên các topic tương ứng. Trong lần kiểm tra bổ sung trên AWS Console, danh sách Things hiển thị đủ bốn thiết bị ở mục 2. Tab Device Shadows của từng Thing hiển thị một named shadow `deviceState`, và tab Certificates hiển thị một chứng chỉ gắn kèm cho mỗi Thing. Ảnh 04–06 ghi lại danh sách Things và các tab của đèn làm minh chứng. Sau đó, em đã xác minh AWS Console hiển thị policy `ClassroomTwin-DeviceShadow` trên cả bốn chứng chỉ. Policy giới hạn kết nối vào client ID của Thing được gắn với chứng chỉ và cấp quyền đọc, cập nhật named shadow `deviceState` qua các topic MQTT tương ứng. Kết quả chạy MQTT cần được kiểm tra bằng bộ mô phỏng và lưu log riêng.
 
 ## 4. Minh chứng và nhật ký tuần 1
 
@@ -76,6 +76,6 @@ Khi tổng hợp nhật ký tuần, nhóm sẽ cộng giờ riêng cho mỗi ng�
 
 ## 5. Kết quả và bước tiếp theo
 
-Tuần 1 đã có sơ đồ kiến trúc, bảng cấu hình thiết bị theo mã nhóm và minh chứng tạo bucket S3 trên Learner Lab. Em đã đối chiếu trên Console đủ bốn Thing, bốn named shadow và một chứng chỉ trên mỗi Thing. Ca kết nối và điều khiển thiết bị sẽ cần log chạy thực tế.
+Tuần 1 đã có sơ đồ kiến trúc, bảng cấu hình thiết bị theo mã nhóm và minh chứng tạo bucket S3 trên Learner Lab. Em đã đối chiếu trên Console đủ bốn Thing, bốn named shadow, một chứng chỉ trên mỗi Thing và xác nhận policy `ClassroomTwin-DeviceShadow` đã gắn vào cả bốn chứng chỉ. Ca kết nối và điều khiển thiết bị sẽ cần log chạy thực tế.
 
 Ca kiểm thử đầu tiên ở tuần 2 là bật đèn. Em sẽ ghi thời điểm gửi `desired`, kiểm tra bộ mô phỏng có nhận `delta` hay không và đối chiếu lúc `reported` được cập nhật trên shadow. Với luồng cảm biến, em sẽ đối chiếu một số đo trong log mô phỏng với bản ghi có cùng thiết bị và thời điểm trong DynamoDB. Hai ca này cho phép kiểm tra riêng đường điều khiển thiết bị và đường lưu dữ liệu cảm biến trước khi ghép giao diện 3D.
