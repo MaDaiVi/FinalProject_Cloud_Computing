@@ -1,5 +1,12 @@
 # A Classroom Digital Twin: Device Shadow and 3D Visualization
 
+## Kiểm thử tuần 2 trên Learner Lab · 18/12/2026
+
+[Báo cáo tuần 2](REPORT_WEEK_2.md) · [Mã kiểm thử và minh chứng](evidence/week2/)
+
+Đèn và điều hòa đã đồng bộ qua Device Shadow trong lần thử bằng HTTPS. Bốn mẫu cảm biến đã được đối chiếu với DynamoDB. API thử nghiệm dùng IAM và đã được yêu cầu xóa sau phiên. Phần kiểm thử xuyên suốt từ Three.js qua MQTT sẽ thực hiện riêng.
+
+
 
 ## 1. Thông tin dự án
 
@@ -517,7 +524,7 @@ Classroom-Digital-Twin/
 │   └── (Chưa triển khai module riêng)
 │
 ├── docs/
-│   └── (Đang bổ sung tài liệu và minh chứng)
+│   └── Xem thêm evidence/week2/ tại thư mục gốc
 │
 ├── certificates/
 │   └── (Chứng chỉ AWS IoT – không đưa lên GitHub)
@@ -639,7 +646,7 @@ Tại thời điểm cập nhật tài liệu, dự án vẫn đang trong giai �
 | Lịch sử cảm biến       | Mới lưu DynamoDB           | Xây dựng chức năng truy vấn và hiển thị lịch sử  |
 | Kiểm thử tổng thể      | Chưa hoàn thành            | Kiểm thử toàn bộ luồng từ simulator đến frontend |
 | Bảo mật API            | Cần cải thiện              | Xem xét xác thực và phân quyền                   |
-| Tài liệu và minh chứng | Đang bổ sung               | Hoàn thiện sơ đồ, ảnh chụp và báo cáo            |
+| Tài liệu và minh chứng | Đã có log tuần 2 | [Nhật ký CloudShell](evidence/week2/aws.txt) |
 
 ---
 
