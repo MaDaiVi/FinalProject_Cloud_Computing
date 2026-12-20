@@ -27,7 +27,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.2;
 
 document.querySelector('#app').appendChild(renderer.domElement);
-initDashboard();
+
 
 // Điều khiển xoay và phóng to mô hình
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -243,10 +243,21 @@ acTemperatureLabel.position.set(0.65, 3.17, -3.955);
 scene.add(acTemperatureLabel);
 
 // Hàm đồng bộ điều hòa với AWS
+const flows = Array.from({length: 7}, (_,i) => {
+    const line = createBox('Airflow', .035,.035,1, (i-3)*.31, 2.6,-3.4,0xffffff);
+    line.visible=false;
+    line.material.transparent=true;
+    line.rotation.x=.32;
+    return line;
+});
+let airflowSpeed=0;
 window.updateClassroomAC = function(power, temperature, mode) {
     const isOn = power === 'ON';
 
-    acMaterial.color.set(isOn ? 0xe0f2fe : 0x9ca3af);
+    const [color,speed] = {cool:[0x58caff,1], dry:[0xffb443,.48], fan:[0x45e4ae,1.7], auto:[0xbd9aff,.8]}[mode] ?? [0xffffff,0];
+    airflowSpeed = isOn ? speed : 0;
+    flows.forEach(line=>{line.visible=isOn;line.material.color.set(color)});
+    acMaterial.color.set(isOn ? color : 0x9ca3af);
     acMaterial.emissive.set(isOn ? 0x164e63 : 0x000000);
     acMaterial.emissiveIntensity = isOn ? 0.35 : 0;
 
@@ -255,13 +266,13 @@ window.updateClassroomAC = function(power, temperature, mode) {
     acContext.fillStyle = '#263b53';
     acContext.fillRect(0, 0, 256, 128);
 
-    acContext.fillStyle = isOn ? '#67e8f9' : '#9ca3af';
-    acContext.font = 'bold 65px Arial';
+    acContext.fillStyle = isOn ? '#' + color.toString(16).padStart(6,'0') : '#9ca3af';
+    acContext.font = 'bold 37px Arial';
     acContext.textAlign = 'center';
     acContext.textBaseline = 'middle';
 
     acContext.fillText(
-        isOn ? `${temperature ?? 26}°C` : 'OFF',
+        isOn ? `${mode?.toUpperCase()} ${mode==="fan"?"":temperature+"°C"}` : 'OFF',
         128,
         64
     );
@@ -299,10 +310,17 @@ scene.add(grid);
 // ===============================
 function animate() {
     requestAnimationFrame(animate);
+    if(airflowSpeed) flows.forEach((line,i)=>{
+        const phase=(performance.now()*.00055*airflowSpeed+i*.28)%1;
+        line.position.z=-3.4+phase*2.5;
+        line.position.y=2.75-phase*.85;
+        line.material.opacity=.78*(1-phase);
+    });
     controls.update();
     renderer.render(scene, camera);
 }
 
+initDashboard();
 animate();
 
 // ===============================
@@ -314,3 +332,17 @@ window.addEventListener('resize', () => {
 
     renderer.setSize(window.innerWidth, window.innerHeight);
 });
+
+window.saveScene=()=>{
+    renderer.render(scene,camera);
+    const out=document.createElement('canvas');
+    out.width=1440; out.height=960;
+    const ctx=out.getContext('2d');
+    ctx.fillStyle='#132537';ctx.fillRect(0,0,1440,960);
+    const src=renderer.domElement, k=Math.min(1440/src.width,850/src.height);
+    ctx.drawImage(src,(1440-src.width*k)/2,0,src.width*k,src.height*k);
+    ctx.fillStyle='white';ctx.font='24px Arial';
+    ctx.fillText(document.querySelector('#connectionStatus').textContent+'   •   '+document.querySelector('#acStatus').textContent+'   •   '+new Date().toISOString(),30,892);
+    ctx.fillText(location.origin,30,933);
+    const link=document.createElement('a');link.href=out.toDataURL();link.download='classroom-scene.png';link.click();
+};

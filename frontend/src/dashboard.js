@@ -1,6 +1,4 @@
-
-const API_URL = 'https://4mk5aifxoj.execute-api.us-east-1.amazonaws.com';
-
+const API_URL = window.CLASSROOM_API || '';
 const DEVICES = {
     light: 'Classroom-Light-01',
     ac: 'Classroom-AC-01',
@@ -105,171 +103,91 @@ export function initDashboard() {
 
     const $ = (id) => document.getElementById(id);
 
-    async function getDevice(deviceId) {
-        const response = await fetch(
-            `${API_URL}/devices/${deviceId}`
-        );
-
-        if (!response.ok) {
-            throw new Error(`GET ${deviceId}: HTTP ${response.status}`);
-        }
-
-        return response.json();
-    }
-
-    async function updateDevice(deviceId, desired) {
-        const response = await fetch(
-            `${API_URL}/devices/${deviceId}`,
-            {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    state: {
-                        desired
-                    }
-                })
-            }
-        );
-
-        if (!response.ok) {
-            throw new Error(`PUT ${deviceId}: HTTP ${response.status}`);
-        }
-
-        return response.json();
-    }
-
-    function getState(shadow, type) {
-        return shadow?.state?.reported?.[type]
-            ?? shadow?.state?.desired?.[type];
-    }
-
-    function setStatus(id, power) {
-        const element = $(id);
-        element.textContent = power === 'ON' ? 'ON' : 'OFF';
-        element.classList.toggle('active', power === 'ON');
-    }
-
-    async function refreshDashboard() {
-        try {
-            const [light, ac, temperature, humidity] = await Promise.all([
-                getDevice(DEVICES.light),
-                getDevice(DEVICES.ac),
-                getDevice(DEVICES.temperature),
-                getDevice(DEVICES.humidity)
-            ]);
-
-            const lightPower = getState(light, 'power');
-            const brightness = getState(light, 'brightness');
-
-            const acPower = getState(ac, 'power');
-            const acTemperature = getState(ac, 'temperature');
-            const acMode = getState(ac, 'mode');
-
-            const temperatureValue = getState(temperature, 'temperature');
-            const humidityValue = getState(humidity, 'humidity');
-
-            $('lightPower').checked = lightPower === 'ON';
-            $('brightness').value = brightness ?? 70;
-            $('brightnessValue').textContent = `${brightness ?? 70}%`;
-            setStatus('lightStatus', lightPower);
-            try {
-                window.updateClassroomLight?.(lightPower, brightness);
-            } catch (error) {
-                console.error('Lỗi đồng bộ đèn 3D:', error);
-            }
-
-            $('acPower').checked = acPower === 'ON';
-            $('acTemperature').value = acTemperature ?? 26;
-            $('acTemperatureValue').textContent = `${acTemperature ?? 26}°C`;
-            $('acMode').value = acMode ?? 'cool';
-            setStatus('acStatus', acPower);
-            window.updateClassroomAC?.(acPower, acTemperature, acMode);
-
-            $('temperatureValue').textContent =
-                temperatureValue != null ? `${temperatureValue} °C` : '-- °C';
-
-            $('humidityValue').textContent =
-                humidityValue != null ? `${humidityValue} %` : '-- %';
-
-            $('connectionStatus').textContent = 'AWS Connected';
-            $('connectionStatus').classList.add('connected');
-            $('lastUpdate').textContent = new Date().toLocaleTimeString('vi-VN');
-
-        } catch (error) {
-            console.error('Dashboard error:', error);
-            $('connectionStatus').textContent = 'Connection Error';
-            $('connectionStatus').classList.remove('connected');
+    const demo=!API_URL;
+    const sample = [
+        {power:'ON',brightness:70},{power:'ON',temperature:24,mode:'cool'},
+        {temperature:27.5},{humidity:62}
+    ].map(reported=>({state:{reported,desired:{}}}));
+    const actions=document.createElement('div');
+    actions.innerHTML='<button id="photo">Lưu ảnh 3D</button>'+(demo?'<button id="offline">Ngắt mô phỏng</button>':'');
+    dashboard.prepend(actions);
+    actions.querySelectorAll('button').forEach(b=>b.style.cssText='cursor:pointer;padding:8px 12px;border:0;border-radius:5px;margin:4px;background:#d5eeff;color:#123');
+    $('photo').onclick=()=>window.saveScene();
+    let offline=false, busy=false;
+    const ids=Object.values(DEVICES);
+    const inputs=[['lightPower','brightness'],['acPower','acTemperature','acMode']];
+    const lock=(i,value)=>inputs[i].forEach(id=>$(id).disabled=value);
+    const waiting=[null,null];
+    function paint(i,{state}){
+        const r=state.reported||{};
+        const target={...state.desired,...waiting[i]};
+        const pending=Object.entries(target).some(([k,v])=>r[k]!==v);
+        if(!pending) waiting[i]=null;
+        const power=r.power;
+        lock(i,pending);
+        const status=$(i?'acStatus':'lightStatus');
+        status.textContent=pending?'Đang chờ xác nhận':(power==='ON'&&i?(r.mode||'ON').toUpperCase():power||'Chưa rõ');
+        status.style.color=pending?'#dc8713':'';
+        $(inputs[i][0]).checked=power==='ON';
+        if(i===0){
+            $('brightnessValue').textContent=(r.brightness??'--')+'%';
+            $('brightness').value=r.brightness??70;
+            window.updateClassroomLight(power,r.brightness);
+        }else{
+            $('acMode').value=r.mode??'cool';
+            $('acTemperature').value=r.temperature??24;
+            $('acTemperature').disabled=pending||r.mode==='fan';
+            $('acTemperatureValue').textContent=r.mode==='fan'?'—':(r.temperature??'--')+'°C';
+            window.updateClassroomAC(power,r.temperature,r.mode);
         }
     }
-
-    $('lightPower').addEventListener('change', async (event) => {
-        try {
-            await updateDevice(DEVICES.light, {
-                power: event.target.checked ? 'ON' : 'OFF'
-            });
-            await refreshDashboard();
-        } catch (error) {
-            console.error(error);
-            alert('Không thể điều khiển đèn. Vui lòng thử lại.');
-            await refreshDashboard();
-        }
-    });
-
-    $('brightness').addEventListener('change', async (event) => {
-        try {
-            await updateDevice(DEVICES.light, {
-                brightness: Number(event.target.value)
-            });
-            $('brightnessValue').textContent = `${event.target.value}%`;
-        } catch (error) {
-            console.error(error);
-            alert('Không thể thay đổi độ sáng.');
-            await refreshDashboard();
-        }
-    });
-
-    $('acPower').addEventListener('change', async (event) => {
-        try {
-            await updateDevice(DEVICES.ac, {
-                power: event.target.checked ? 'ON' : 'OFF'
-            });
-            await refreshDashboard();
-        } catch (error) {
-            console.error(error);
-            alert('Không thể điều khiển điều hòa.');
-            await refreshDashboard();
-        }
-    });
-
-    $('acTemperature').addEventListener('change', async (event) => {
-        try {
-            await updateDevice(DEVICES.ac, {
-                temperature: Number(event.target.value)
-            });
-            $('acTemperatureValue').textContent = `${event.target.value}°C`;
-        } catch (error) {
-            console.error(error);
-            alert('Không thể thay đổi nhiệt độ điều hòa.');
-            await refreshDashboard();
-        }
-    });
-
-    $('acMode').addEventListener('change', async (event) => {
-        try {
-            await updateDevice(DEVICES.ac, {
-                mode: event.target.value
-            });
-        } catch (error) {
-            console.error(error);
-            alert('Không thể thay đổi chế độ điều hòa.');
-            await refreshDashboard();
-        }
-    });
-
-    refreshDashboard();
-
-    // Đồng bộ trạng thái định kỳ mỗi 10 giây
-    setInterval(refreshDashboard, 10000);
+    async function api(i,opts={}){
+        const res=await fetch(API_URL+'/devices/'+ids[i],{cache:'no-store',...opts});
+        if(!res.ok) throw Error(String(res.status));
+        return res.json();
+    }
+    async function refresh(){
+        if(busy)return;
+        busy=true;
+        try{
+            const data=demo?sample:await Promise.all(ids.map((_,i)=>api(i)));
+            paint(0,data[0]);paint(1,data[1]);
+            $('temperatureValue').textContent=(data[2].state.reported?.temperature??'--')+' °C';
+            $('humidityValue').textContent=(data[3].state.reported?.humidity??'--')+' %';
+            $('connectionStatus').textContent=demo?(offline?'Demo · Mất kết nối':'Demo · Dữ liệu mẫu'):'API trực tuyến';
+        }catch{
+            $('connectionStatus').textContent='Mất kết nối API';
+            inputs.forEach((_,i)=>lock(i,true));
+        }finally{busy=false}
+    }
+    function ack(){
+        if(offline)return;
+        sample.slice(0,2).forEach(({state})=>Object.assign(state.reported,state.desired));
+        refresh();
+    }
+    if(demo)$('offline').onclick=()=>{
+        offline=!offline;
+        $('offline').textContent=offline?'Kết nối lại':'Ngắt mô phỏng';
+        ack();refresh();
+    };
+    async function send(i,desired){
+        if(busy){return}
+        busy=true;waiting[i]=desired;lock(i,true);
+        $(i?'acStatus':'lightStatus').textContent='Đang chờ xác nhận';
+        try{
+            if(demo){
+                Object.assign(sample[i].state.desired,desired);
+                setTimeout(ack,1200);
+            }else await api(i,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:{desired}})});
+        }catch(e){
+            if(/^4\d\d$/.test(e.message))waiting[i]=null;
+            $('connectionStatus').textContent='Chưa xác nhận được lệnh';
+        }finally{busy=false;refresh()}
+    }
+    inputs.forEach((row,i)=>row.forEach((id,j)=>{
+        $(id).onchange=({target:t})=>send(i,j===0?{power:t.checked?'ON':'OFF'}:
+            j===2?{mode:t.value}:{[i?'temperature':'brightness']:Number(t.value)});
+    }));
+    refresh();
+    if(!demo)setInterval(refresh,3000);
 }
