@@ -1,0 +1,8 @@
+2026-12-20T12:17:17.707902+00:00 ACCOUNT 923441810848 us-east-1 classroom-demo-d3690992fb27
+2026-12-20T12:17:18.411763+00:00 WEBSITE http://classroom-demo-d3690992fb27.s3-website-us-east-1.amazonaws.com/
+2026-12-20T12:17:18.480099+00:00 HTTP 200 index.html
+2026-12-20T12:17:18.528032+00:00 HTTP 200 app.js
+2026-12-20T12:17:18.570568+00:00 HTTP 200 app.css
+2026-12-20T12:17:18.570605+00:00 Temporary site, Ctrl+C to stop
+2026-12-20T12:19:48.745534+00:00 DELETED classroom-demo-d3690992fb27
+2026-12-20T12:20:02+00:00 CloudWatch archived and group deleted

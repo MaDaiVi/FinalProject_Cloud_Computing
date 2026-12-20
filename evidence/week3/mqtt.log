@@ -1,0 +1,40 @@
+2026-12-20T12:16:31+00:00 ACCOUNT 923441810848 us-east-1 {'Project': 'ClassroomDigitalTwin', 'Owner': '24110007'}
+2026-12-20T12:16:32+00:00 BASE Classroom-Light-01 deviceState 4 {'desired': {'welcome': 'aws-iot'}, 'reported': {'welcome': 'aws-iot'}}
+2026-12-20T12:16:32+00:00 BASE Classroom-AC-01 deviceState 4 {'desired': {'welcome': 'aws-iot'}, 'reported': {'welcome': 'aws-iot'}}
+2026-12-20T12:16:32+00:00 BASE Classroom-Temperature-01 deviceState 4 {'desired': {'welcome': 'aws-iot'}, 'reported': {'welcome': 'aws-iot'}}
+2026-12-20T12:16:32+00:00 BASE Classroom-Humidity-01 deviceState 4 {'desired': {'welcome': 'aws-iot'}, 'reported': {'welcome': 'aws-iot'}}
+2026-12-20T12:16:32+00:00 S3 PASS classroom-twin-w1 week3/ClassroomW3-5648f958/manifest.json
+2026-12-20T12:16:40+00:00 DDB ACTIVE ClassroomW3-5648f958
+2026-12-20T12:16:45+00:00 API READY apvy7ryv6e ClassroomW3-5648f958
+2026-12-20T12:16:54+00:00 GET Classroom-Light-01 200 signed
+2026-12-20T12:16:54+00:00 GET Classroom-Light-01 403 anonymous
+2026-12-20T12:16:54+00:00 PUT Classroom-AC-01 400 signed
+2026-12-20T12:16:54+00:00 MQTT CONNECT ClassroomW3-5648f958
+2026-12-20T12:16:54+00:00 PUT Classroom-AC-01 200 signed
+2026-12-20T12:16:58+00:00 GET Classroom-AC-01 200 signed
+2026-12-20T12:16:58+00:00 OFFLINE PENDING {'desired': {'welcome': 'aws-iot', 'power': 'ON', 'temperature': 24, 'mode': 'cool'}, 'reported': {'welcome': 'aws-iot'}, 'delta': {'power': 'ON', 'temperature': 24, 'mode': 'cool'}}
+2026-12-20T12:16:58+00:00 MQTT CONNECT ClassroomW3-5648f958
+2026-12-20T12:16:58+00:00 MQTT RX cool 5 {'power': 'ON', 'temperature': 24, 'mode': 'cool'}
+2026-12-20T12:16:58+00:00 GET Classroom-AC-01 200 signed
+2026-12-20T12:16:58+00:00 MQTT CONFIRMED cool 6
+2026-12-20T12:16:58+00:00 PUT Classroom-AC-01 200 signed
+2026-12-20T12:16:58+00:00 MQTT RX dry 7 {'mode': 'dry'}
+2026-12-20T12:16:58+00:00 GET Classroom-AC-01 200 signed
+2026-12-20T12:16:58+00:00 MQTT CONFIRMED dry 8
+2026-12-20T12:16:58+00:00 PUT Classroom-AC-01 200 signed
+2026-12-20T12:16:58+00:00 MQTT RX fan 9 {'mode': 'fan'}
+2026-12-20T12:16:59+00:00 GET Classroom-AC-01 200 signed
+2026-12-20T12:16:59+00:00 MQTT CONFIRMED fan 10
+2026-12-20T12:16:59+00:00 PUT Classroom-Temperature-01 200 signed
+2026-12-20T12:16:59+00:00 DDB VERIFIED Classroom-Temperature-01 27.5
+2026-12-20T12:16:59+00:00 PUT Classroom-Humidity-01 200 signed
+2026-12-20T12:16:59+00:00 DDB VERIFIED Classroom-Humidity-01 62
+2026-12-20T12:17:07+00:00 CLOUDWATCH ClassroomW3-5648f958 7cc496c7-566e-4773-9723-ff1bd7aac3c8 Classroom-AC-01 GET
+2026-12-20T12:17:07+00:00 TEST COMPLETE
+2026-12-20T12:17:07+00:00 RESTORED Classroom-AC-01
+2026-12-20T12:17:07+00:00 RESTORED Classroom-Temperature-01
+2026-12-20T12:17:07+00:00 RESTORED Classroom-Humidity-01
+2026-12-20T12:17:08+00:00 DELETE REQUEST OK API
+2026-12-20T12:17:08+00:00 DELETE REQUEST OK Lambda
+2026-12-20T12:17:08+00:00 DELETE REQUEST OK DynamoDB
+2026-12-20T12:17:08+00:00 DELETE REQUEST OK S3 object
