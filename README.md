@@ -1,4 +1,12 @@
 # A Classroom Digital Twin: Device Shadow and 3D Visualization
+## Tuần 3 · 20/12/2026
+
+[Báo cáo](REPORT_WEEK_3.md) · [Ảnh và log](evidence/week3/) · [Lambda và triển khai](backend/) · [Minh chứng tuần 2 theo thành viên](README_week2.md)
+
+- [Website S3 trong phiên](http://classroom-demo-d3690992fb27.s3-website-us-east-1.amazonaws.com/) đã dọn sau demo. Ảnh chụp qua S3 HTTPS dùng dữ liệu mẫu. CloudShell kiểm tra riêng MQTT thật với API ký IAM.
+- Mở giao diện cục bộ trong frontend bằng `npm ci` và `npm run dev`. Để tạo đúng ba tệp cho backend/site.py, từ thư mục gốc sau khi cài thư viện chạy `npx --yes esbuild@0.25.12 frontend/src/main.js --bundle --minify --outfile=site/app.js`. Sao chép frontend/index.html vào site/index.html, thay thẻ script bằng `<link rel="stylesheet" href="app.css"><script type="module" src="app.js"></script>`.
+- Khi tích hợp trực tiếp cần một dịch vụ trung gian được xác thực để ký yêu cầu IAM. Không đưa khóa AWS vào frontend. Nếu không đặt window.CLASSROOM_API, dashboard chạy mô phỏng tại trình duyệt.
+
 
 ## Kiểm thử tuần 2 trên Learner Lab · 18/12/2026
 
