@@ -669,6 +669,98 @@ GitHub: [https://github.com/MaDaiVi/FinalProject_Cloud_Computing](https://github
 **Course:** Cloud Computing – HK1 2026–2027
 
 **Instructor:** TS.Huỳnh Xuân Phụng
+## 19. Quy trình kiểm thử tuần 3
+
+Phần này hướng dẫn chạy lại ba nội dung sau tuần 2. Các kết quả dưới đây là **tiêu chí để đối chiếu**. Khi thực hành, ghi kết quả thực tế và chụp màn hình của chính phiên lab đang chạy.
+
+### 19.1. Chuẩn bị
+
+Dùng AWS CloudShell tại `us-east-1`. Mã tuần 3 nằm ở [phiên bản 1718aba](https://github.com/MaDaiVi/FinalProject_Cloud_Computing/tree/1718aba84ca308a5d8770f96ef634e59bb4ceab2). Chạy trong thư mục mới để giữ nguyên bản làm việc hiện tại.
+
+```bash
+git clone -b NguyenDangGiaBao_24110007 https://github.com/MaDaiVi/FinalProject_Cloud_Computing.git twin-test-w3
+cd twin-test-w3
+git switch --detach 1718aba84ca308a5d8770f96ef634e59bb4ceab2
+export AWS_DEFAULT_REGION=us-east-1
+aws sts get-caller-identity --query Account --output text
+date -u
+```
+
+Kiểm tra Account ID với hằng `ACCOUNT` trong [run.py](https://github.com/MaDaiVi/FinalProject_Cloud_Computing/blob/1718aba/backend/run.py) và điều kiện kiểm tra tài khoản trong [site.py](https://github.com/MaDaiVi/FinalProject_Cloud_Computing/blob/1718aba/backend/site.py). Nếu dùng Learner Lab khác, thay ID, tên bucket nền và tag Owner trong bản sao theo tài khoản của mình. Giữ nguyên kiểm tra tài khoản và dùng LabRole. Khi chụp, giữ lại Account ID, Region, thời gian và che khóa truy cập.
+
+### 19.2. Kiểm thử S3 Static Website Hosting
+
+**Mục tiêu.** Mở lớp học 3D bằng URL website của S3 trên một trình duyệt không đăng nhập AWS.
+
+1. Từ thư mục `twin-test-w3`, đóng gói giao diện. Script S3 cần đúng ba tên tệp dưới đây. Dùng Node.js 22.12 trở lên và npm.
+
+```bash
+(
+  set -e
+  cd frontend
+  npm ci
+  npx --yes esbuild@0.25.12 src/main.js --bundle --format=esm --outfile=../site/app.js
+  sed -e 's|/src/main.js|./app.js|' -e 's|</head>|<link rel="stylesheet" href="./app.css"></head>|' index.html > ../site/index.html
+  ls -lh ../site/{index.html,app.js,app.css}
+)
+```
+
+2. Khi cả ba tệp đã tạo thành công và được phép công khai giao diện, chạy `python3 backend/site.py`. Script tạo bucket tạm, đặt trang mặc định là `index.html` và cho phép đọc ba tệp trên. Không đưa khóa AWS hay chứng chỉ vào giao diện. Nếu lab chặn public policy, ghi lại lỗi và giữ nguyên bảo mật cấp tài khoản.
+3. Giữ terminal mở. Sao chép URL ở dòng `WEBSITE` sang cửa sổ ẩn danh. Đối chiếu với **S3 → bucket vừa tạo → Properties → Static website hosting → Bucket website endpoint**. Dùng đúng địa chỉ HTTP do S3 cấp. Mở riêng URL object HTTPS chưa đủ để xác nhận chức năng website.
+4. Tải lại trang, xoay góc nhìn và kiểm tra bảng điều khiển. Chạy phần giao diện ở mục 19.4 ngay trong phiên này trước khi dọn bucket.
+
+**Đạt khi** log có `HTTP 200` cho từng tệp, trang hiển thị đủ mô hình và bảng điều khiển sau khi tải lại. Nếu trang trắng, mở Network để tìm tệp lỗi và kiểm tra đường dẫn JS, CSS trong `site/index.html`.
+
+**Ảnh cần chụp:** endpoint trong Properties, log ba tệp và cửa sổ trình duyệt có thanh địa chỉ cùng mô hình 3D. Bucket tự dọn sau khoảng 20 phút. Có thể nhấn Ctrl+C sau khi chụp xong và kiểm tra dòng `DELETED`.
+
+### 19.3. Kiểm thử triển khai lại Lambda từ backend/
+
+**Mục tiêu.** Xác nhận có thể tạo và gọi Lambda từ [mã nguồn app.py](https://github.com/MaDaiVi/FinalProject_Cloud_Computing/blob/1718aba/backend/app.py). Đây là hàm kiểm thử tạm, không ghi đè hai hàm đã triển khai từ Console ở tuần trước.
+
+1. Kiểm tra bucket nền `classroom-twin-w1` và hai tag `Project`, `Owner` khớp với `TAGS` trong script. Trong IoT Core, kiểm tra bốn Thing `Classroom-Light-01`, `Classroom-AC-01`, `Classroom-Temperature-01`, `Classroom-Humidity-01` đều có named shadow `deviceState`.
+2. Dừng simulator đang chạy. Chỉ thực hiện trên bộ shadow thử có trạng thái mặc định, mỗi phần chỉ chứa khóa `welcome` hoặc rỗng. Nếu gặp `non-demo state: stop`, dừng và kiểm tra dữ liệu hiện có, không xóa trạng thái để ép chạy.
+3. Chạy trong thư mục gốc của bản tuần 3. Nếu terminal đầu đang chạy website, mở tab CloudShell thứ hai và vào lại `twin-test-w3`.
+
+```bash
+set -o pipefail
+python3 -m pip install --target deps awsiotsdk
+PYTHONPATH=deps python3 -u backend/run.py 2>&1 | tee week3-test.log
+```
+
+Script đóng gói `app.py` tại gốc ZIP, tạo Lambda Python 3.12 với handler `app.handler`, dùng LabRole và nối API Gateway có xác thực IAM. Theo dõi tên `ClassroomW3-…` và dòng `API READY` để đối chiếu đúng phiên. Các phép thử MQTT ở mục 19.4 chạy tự động trong cùng lệnh.
+
+| Thao tác do script thực hiện | Kết quả mong đợi |
+|---|---|
+| Đọc trạng thái đèn bằng GET ký SigV4 | HTTP 200 |
+| Gọi lại GET không ký | HTTP 403 vì API yêu cầu IAM |
+| Gửi PUT đặt điều hòa 40 °C | HTTP 400 vì giá trị không hợp lệ |
+| Gửi nhiệt độ 27,5 °C và độ ẩm 62% | Hai dòng `DDB VERIFIED` khớp từng thiết bị |
+
+**Ảnh cần chụp:** thư mục backend và handler, log các mã 200/403/400, hai dòng kiểm tra DynamoDB và sự kiện CloudWatch có RequestId. Tài nguyên tạm được dọn tự động nên có thể dùng log CloudShell để đối chiếu sau khi chạy. Nếu thiếu dòng `CLOUDWATCH`, ghi rõ chưa xác minh được log.
+
+### 19.4. Kiểm thử Cool, Dry, Fan và đồng bộ Device Shadow
+
+**A. Quan sát trên web S3.** Khi bảng điều khiển ghi `Demo · Dữ liệu mẫu`, thao tác theo thứ tự sau. Giữ cùng góc nhìn để dễ so sánh ảnh.
+
+| Bước | Thao tác | Kết quả cần quan sát và chụp |
+|---|---|---|
+| 1 | Bật điều hòa, chọn Cool, đặt 24 °C | Trạng thái COOL, gió xanh dương, nhiệt độ 24 °C |
+| 2 | Chọn Ngắt mô phỏng, sau đó chọn Dry | Hiện Đang chờ xác nhận, mô hình vẫn giữ hiệu ứng Cool |
+| 3 | Chọn Kết nối lại | Trạng thái chuyển sang DRY, gió màu cam và chậm hơn |
+| 4 | Chọn Fan | Trạng thái FAN, gió xanh lá nhanh hơn, thanh nhiệt độ bị khóa và giá trị hiển thị dấu gạch ngang |
+
+**B. Đối chiếu MQTT thật trên AWS.** Mở lại log từ mục 19.3. Ảnh Demo chỉ chứng minh cách giao diện phản hồi. Phép thử này dùng MQTT qua WebSocket với IAM để xác minh riêng việc đồng bộ trên `Classroom-AC-01`.
+
+```bash
+grep -E 'OFFLINE PENDING|MQTT RX|MQTT CONFIRMED|TEST COMPLETE|RESTORED|DELETE REQUEST OK|ERROR' week3-test.log
+```
+
+1. Khi thiết bị ngắt MQTT, script gửi lệnh bật Cool ở 24 °C. Sau 3 giây, kiểm tra `OFFLINE PENDING`. Lệnh mới nằm trong `desired`, `reported` chưa có mode mới và `delta` còn chứa phần chênh lệch.
+2. Khi kết nối lại, thiết bị đọc shadow để lấy lệnh Cool còn chờ. Với Dry và Fan, thiết bị nhận thay đổi qua topic `$aws/things/Classroom-AC-01/shadow/name/deviceState/update/delta`.
+3. Với mỗi chế độ, đối chiếu `MQTT RX` và `MQTT CONFIRMED` cùng tên chế độ. Script chỉ xác nhận khi `reported.mode` khớp lệnh và không còn `delta`. Nếu chỉ thấy RX, chưa thể kết luận thiết bị đã áp dụng lệnh.
+
+**Ảnh cần chụp:** dòng chờ khi offline và ba cặp RX/CONFIRMED có thời gian, phiên bản shadow. Khi kết thúc, kiểm tra `TEST COMPLETE`, các dòng `RESTORED` cho thiết bị được thay đổi và `DELETE REQUEST OK`. Nếu có `RESTORE ERROR` hoặc `CLEAN ERROR`, đối chiếu với trạng thái `BASE` và kiểm tra tài nguyên tạm còn lại trước khi End Lab.
+
 ## Một số hình ảnh liên quan đến project
 <img width="1897" height="945" alt="image" src="https://github.com/user-attachments/assets/02671acb-31b9-4a5e-acb4-f49cddf3cb91" />
 
