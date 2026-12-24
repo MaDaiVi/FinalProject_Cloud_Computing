@@ -179,6 +179,165 @@ acVent.position.set(0, 2.9, -4.15);
 acGroup.add(acVent);
 
 scene.add(acGroup);
+// ############################################
+const airflowCount = 36;
+
+const airflowGeometry = new THREE.BufferGeometry();
+const airflowPositions = new Float32Array(airflowCount * 3);
+
+const airflowSpeeds = new Float32Array(airflowCount);
+
+for (let i = 0; i < airflowCount; i++) {
+    airflowPositions[i * 3] = (Math.random() - 0.5) * 1.7;
+    airflowPositions[i * 3 + 1] = 2.55 + Math.random() * 0.5;
+    airflowPositions[i * 3 + 2] = -3.95;
+
+    airflowSpeeds[i] = 0.8 + Math.random() * 0.7;
+}
+
+airflowGeometry.setAttribute(
+    'position',
+    new THREE.BufferAttribute(airflowPositions, 3)
+);
+
+const airflowMaterial = new THREE.PointsMaterial({
+    color: 0x67e8f9,
+    size: 0.09,
+    transparent: true,
+    opacity: 0.8,
+    depthWrite: false
+});
+
+const airflowParticles = new THREE.Points(
+    airflowGeometry,
+    airflowMaterial
+);
+
+airflowParticles.visible = false;
+scene.add(airflowParticles);
+
+let currentACMode = 'cool';
+let airflowSpeed = 1;
+let airflowParticleCount = 36;
+
+function updateAirflowMode(power, mode) {
+    const isOn = power === 'ON';
+    currentACMode = mode || 'cool';
+
+    if (!isOn) {
+        airflowParticles.visible = false;
+        return;
+    }
+
+    airflowParticles.visible = true;
+
+    switch (currentACMode) {
+        case 'cool':
+            airflowMaterial.color.set(0x38bdf8);
+            airflowMaterial.size = 0.10;
+            airflowMaterial.opacity = 0.9;
+
+            airflowSpeed = 1.8;
+            airflowParticleCount = 36;
+            break;
+
+        case 'dry':
+            airflowMaterial.color.set(0xc4b5fd);
+            airflowMaterial.size = 0.075;
+            airflowMaterial.opacity = 0.7;
+
+            airflowSpeed = 0.65;
+            airflowParticleCount = 20;
+            break;
+
+        case 'fan':
+            airflowMaterial.color.set(0xffffff);
+            airflowMaterial.size = 0.09;
+            airflowMaterial.opacity = 0.95;
+
+            airflowSpeed = 2.5;
+            airflowParticleCount = 30;
+            break;
+
+        case 'auto':
+            airflowMaterial.color.set(0x67e8f9);
+            airflowMaterial.size = 0.09;
+            airflowMaterial.opacity = 0.8;
+
+            airflowSpeed = 1.4;
+            airflowParticleCount = 32;
+            break;
+
+        default:
+            airflowParticles.visible = false;
+            return;
+    }
+
+    airflowGeometry.setDrawRange(0, airflowParticleCount);
+}
+
+function animateAirflow(deltaTime) {
+    if (!airflowParticles.visible) return;
+
+    const positions = airflowGeometry.attributes.position.array;
+    const time = performance.now() * 0.001;
+
+    for (let i = 0; i < airflowParticleCount; i++) {
+        const index = i * 3;
+
+        if (currentACMode === 'cool') {
+            positions[index + 2] +=
+                airflowSpeeds[i] * airflowSpeed * deltaTime;
+
+            positions[index + 1] -=
+                0.35 * airflowSpeed * deltaTime;
+
+            positions[index] +=
+                Math.sin(time * 2 + i) * 0.25 * deltaTime;
+
+        } else if (currentACMode === 'dry') {
+            positions[index + 2] +=
+                airflowSpeeds[i] * airflowSpeed * deltaTime;
+
+            positions[index + 1] -=
+                0.65 * airflowSpeed * deltaTime;
+
+            positions[index] +=
+                Math.sin(time + i) * 0.12 * deltaTime;
+
+        } else if (currentACMode === 'fan') {
+            positions[index + 2] +=
+                airflowSpeeds[i] * airflowSpeed * deltaTime;
+
+            positions[index] +=
+                Math.sin(time * 4 + i) * 0.7 * deltaTime;
+
+            positions[index + 1] +=
+                Math.cos(time * 3 + i) * 0.25 * deltaTime;
+
+        } else {
+            positions[index + 2] +=
+                airflowSpeeds[i] * airflowSpeed * deltaTime;
+
+            positions[index + 1] -=
+                0.25 * airflowSpeed * deltaTime;
+        }
+
+        if (
+            positions[index + 2] > 3.5 ||
+            positions[index + 1] < 0.5 ||
+            Math.abs(positions[index]) > 3
+        ) {
+            positions[index] = (Math.random() - 0.5) * 1.7;
+            positions[index + 1] = 2.55 + Math.random() * 0.5;
+            positions[index + 2] = -3.95;
+        }
+    }
+
+    airflowGeometry.attributes.position.needsUpdate = true;
+}
+// ##########################################################
+
 const acScreen = new THREE.Mesh(
     new THREE.BoxGeometry(0.55, 0.18, 0.035),
     new THREE.MeshBasicMaterial({ color: 0x263b53 })
@@ -214,6 +373,8 @@ window.updateClassroomAC = function(power, temperature, mode) {
     acMaterial.color.set(isOn ? 0xe0f2fe : 0x9ca3af);
     acMaterial.emissive.set(isOn ? 0x164e63 : 0x000000);
     acMaterial.emissiveIntensity = isOn ? 0.35 : 0;
+
+    updateAirflowMode(power, mode);
 
     acContext.clearRect(0, 0, 256, 128);
 
@@ -252,10 +413,13 @@ const grid = new THREE.GridHelper(30, 30, 0x718096, 0xb5c0cc);
 grid.position.y = -0.27;
 scene.add(grid);
 
-
+const clock = new THREE.Clock();
 function animate() {
     requestAnimationFrame(animate);
+    const deltaTime = Math.min(clock.getDelta(), 0.05);
+     
     controls.update();
+    animateAirflow(deltaTime);
     renderer.render(scene, camera);
 }
 
