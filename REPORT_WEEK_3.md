@@ -74,4 +74,78 @@ Em khôi phục ba shadow đã thay đổi và gửi yêu cầu xóa API, Lambda
 
 [55808b4](https://github.com/MaDaiVi/FinalProject_Cloud_Computing/commit/55808b4e6bd60ba8805c54ec3e2d6b9875be11ae) — Năm ảnh của Mã Đại Vĩ trong week2_MaDaiVi.
 
-AI hỗ trợ chỉnh mã, thao tác AWS, kiểm tra log và soạn báo cáo. Nhật ký giờ làm và phân công do nhóm tổng hợp riêng.
+## TASK 2: TỔ CHỨC MÃ NGUỒN BACKEND
+
+### 4. Mục tiêu
+
+Tổ chức lại mã nguồn Lambda trong project để thuận tiện cho việc quản lý, chỉnh sửa, lưu trữ trên GitHub và triển khai lại khi cần thiết.
+
+### 4.1. Các bước thực hiện
+
+Tạo thư mục `backend/` tại thư mục gốc của project và phân chia mã nguồn theo chức năng.
+
+Cấu trúc sau khi tổ chức:
+
+```text
+backend/
+└── lambda/
+    ├── classroom_device_api/
+    │   └── lambda_function.py
+    │
+    └── process_sensor_data/
+        └── lambda_function.py
+```
+
+Hai chức năng được tổ chức như sau:
+
+**1. classroom_device_api**
+
+Chứa mã nguồn của Lambda `ClassroomDeviceAPI`, thực hiện việc lấy trạng thái thiết bị và cập nhật Device Shadow thông qua AWS IoT Core.
+
+**2. process_sensor_data**
+
+Chứa mã nguồn của Lambda `ProcessClassroomSensorData`, tiếp nhận dữ liệu cảm biến và lưu vào DynamoDB.
+
+### 4.2. Kết quả
+
+- Mã nguồn của hai Lambda đã được lưu trữ trong thư mục `backend/`.
+- Các file được phân chia theo từng chức năng riêng biệt.
+- Thuận tiện cho việc quản lý phiên bản bằng Git và GitHub.
+- Có thể sử dụng lại mã nguồn để chỉnh sửa hoặc triển khai Lambda khi cần.
+
+Lưu ý: Việc tổ chức mã nguồn trong project không tự động thay đổi mã đang chạy trên AWS Lambda. Khi có chỉnh sửa, cần triển khai phiên bản mới lên AWS.
+
+**Ảnh minh chứng tổ chức mã nguồn Lambda vào thư mục backend/ trong repo:**
+
+<img width="368" height="976" alt="Screenshot 2026-12-24 214720" src="https://github.com/user-attachments/assets/e5d720f4-7bc3-4e96-8bab-78454499ae5a" />
+
+### 5. Các chế độ hoạt động
+
+**1. Cool Mode**
+- Sử dụng các hạt luồng khí màu xanh cyan.
+- Luồng khí di chuyển nhanh theo hướng từ điều hòa xuống không gian lớp học.
+- Mô phỏng hoạt động làm mát.
+<img width="1906" height="916" alt="Screenshot 2026-12-24 195052" src="https://github.com/user-attachments/assets/ecedb1d3-e0cb-47a7-915e-9269e8a60835" />
+
+**2. Dry Mode**
+- Sử dụng các hạt luồng khí màu tím nhạt.
+- Chuyển động chậm hơn so với chế độ Cool.
+- Luồng khí chủ yếu di chuyển theo hướng xuống dưới, mô phỏng chế độ hút ẩm.
+<img width="1917" height="911" alt="Screenshot 2026-12-24 200058" src="https://github.com/user-attachments/assets/04785f0e-f1f6-40f0-8a1f-de0257645c91" />
+
+**3. Fan Mode**
+- Sử dụng các hạt luồng khí màu trắng.
+- Các hạt di chuyển nhanh và dao động theo phương ngang.
+- Mô phỏng hoạt động lưu thông không khí mà không tập trung vào làm lạnh.
+<img width="1917" height="917" alt="Screenshot 2026-12-24 200119" src="https://github.com/user-attachments/assets/0295cfac-ec91-45c8-a790-0cf42317cedc" />
+
+**4. Auto Mode**
+- Sử dụng các hạt luồng khí màu xanh ngọc.
+- Tốc độ chuyển động ở mức trung bình.
+- Hiệu ứng được sử dụng để biểu diễn chế độ tự động.
+<img width="1917" height="917" alt="Screenshot 2026-12-24 200146" src="https://github.com/user-attachments/assets/f931cf9c-3907-49d1-96e8-2cb51879ffe9" />
+
+**5. OFF**
+- Khi điều hòa tắt, hệ thống ẩn toàn bộ hiệu ứng luồng khí.
+- Mô hình 3D không còn hiển thị các hạt chuyển động.
+<img width="1917" height="972" alt="image" src="https://github.com/user-attachments/assets/c579a873-3ef1-4d4c-a927-4f329155dbfb" />
