@@ -145,126 +145,46 @@ Các chức năng đã được kiểm tra:
 
 <img width="1915" height="970" alt="Screenshot 2026-12-24 222918" src="https://github.com/user-attachments/assets/abd2242d-fe7b-4dc8-9a8f-d03849b35ca9" />
 
-## TASK 2: TỔ CHỨC MÃ NGUỒN BACKEND
+## TASK 2: HOÀN THIỆN HIỆU ỨNG ĐIỀU HÒA TRÊN MÔ HÌNH 3D
 
 ### 2.1. Mục tiêu
-
-Tổ chức lại mã nguồn Lambda trong project để thuận tiện cho việc quản lý, chỉnh sửa, lưu trữ trên GitHub và triển khai lại khi cần thiết.
-
-### 2.2. Các bước thực hiện
-
-Tạo thư mục `backend/` tại thư mục gốc của project và phân chia mã nguồn theo chức năng.
-
-Cấu trúc sau khi tổ chức:
-
-```text
-backend/
-└── lambda/
-    ├── classroom_device_api/
-    │   └── lambda_function.py
-    │
-    └── process_sensor_data/
-        └── lambda_function.py
-```
-
-Hai chức năng được tổ chức như sau:
-
-**1. classroom_device_api**
-
-Chứa mã nguồn của Lambda `ClassroomDeviceAPI`, thực hiện việc lấy trạng thái thiết bị và cập nhật Device Shadow thông qua AWS IoT Core.
-
-**2. process_sensor_data**
-
-Chứa mã nguồn của Lambda `ProcessClassroomSensorData`, tiếp nhận dữ liệu cảm biến và lưu vào DynamoDB.
-
-### 2.3. Kết quả
-
-- Mã nguồn của hai Lambda đã được lưu trữ trong thư mục `backend/`.
-- Các file được phân chia theo từng chức năng riêng biệt.
-- Thuận tiện cho việc quản lý phiên bản bằng Git và GitHub.
-- Có thể sử dụng lại mã nguồn để chỉnh sửa hoặc triển khai Lambda khi cần.
-
-Lưu ý: Việc tổ chức mã nguồn trong project không tự động thay đổi mã đang chạy trên AWS Lambda. Khi có chỉnh sửa, cần triển khai phiên bản mới lên AWS.
-
-**Ảnh minh chứng tổ chức mã nguồn Lambda vào thư mục backend/ trong repo:**
-
-<img width="368" height="976" alt="Screenshot 2026-12-24 214720" src="https://github.com/user-attachments/assets/e5d720f4-7bc3-4e96-8bab-78454499ae5a" />
-
-## TASK 3: HOÀN THIỆN HIỆU ỨNG ĐIỀU HÒA TRÊN MÔ HÌNH 3D
-
-### 3.1. Mục tiêu
 
 Cải thiện khả năng trực quan hóa hoạt động của điều hòa trên mô hình lớp học 3D. Thay vì chỉ thay đổi trạng thái ON/OFF và nhiệt độ, hệ thống được bổ sung hiệu ứng luồng khí tương ứng với từng chế độ hoạt động của điều hòa.
 
 Chúng em sẽ tạo hệ thống hạt gió bằng THREE.Points. Các hạt sẽ xuất phát từ cửa gió điều hòa, di chuyển vào trong phòng và tự quay về vị trí ban đầu để tạo chuyển động liên tục.
 
-### 3.2. Các chế độ hoạt động của điều hòa trên mô hình 3D
+### 2.2. Các chế độ hoạt động
 
-Em mở giao diện Classroom Digital Twin trên S3, kiểm tra dòng **AWS Connected** ở góc trên bên phải và xoay mô hình để nhìn rõ điều hòa phía trên bảng. Em sử dụng mục **Air Conditioner** trong bảng **Device Control** để thay đổi chế độ. Trong bốn lần thử đầu, em giữ nhiệt độ cài đặt ở 24 °C để dễ so sánh hiệu ứng luồng khí.
-
-#### 3.2.1. Chế độ làm mát – Cool
-
-1. Em tắt đèn trong mục **Lighting System** để các hạt luồng khí nổi rõ trên nền bảng.
-2. Trong mục **Air Conditioner**, em tích chọn **Power**, kéo thanh **Temperature** đến 24 °C và chọn **Cool** trong danh sách **Mode**.
-3. Em kiểm tra trạng thái **ON** và quan sát luồng khí từ cửa gió điều hòa hướng xuống khu vực bàn học.
-
-**Kết quả quan sát.** Các hạt màu xanh cyan di chuyển nhanh từ điều hòa xuống phía dưới. Nhiệt độ phòng ở thời điểm chụp là 26,3 °C, còn 24 °C là mức nhiệt em đặt cho điều hòa.
-
+**1. Cool Mode**
+- Sử dụng các hạt luồng khí màu xanh cyan.
+- Luồng khí di chuyển nhanh theo hướng từ điều hòa xuống không gian lớp học.
+- Mô phỏng hoạt động làm mát.
 <img width="1906" height="916" alt="Screenshot 2026-12-24 195052" src="https://github.com/user-attachments/assets/ecedb1d3-e0cb-47a7-915e-9269e8a60835" />
 
-*Hình 3.2.1. Điều hòa hoạt động ở chế độ Cool với nhiệt độ cài đặt 24 °C.*
-
-#### 3.2.2. Chế độ hút ẩm – Dry
-
-1. Em bật lại đèn lớp học, giữ độ sáng ở 100% và giữ điều hòa ở trạng thái **ON**.
-2. Em mở danh sách **Mode**, chuyển từ **Cool** sang **Dry** và giữ nguyên mức 24 °C.
-3. Em quan sát vùng ngay dưới cửa gió, so sánh màu sắc, tốc độ và hướng di chuyển của các hạt với chế độ Cool.
-
-**Kết quả quan sát.** Luồng khí chuyển sang màu tím nhạt. Các hạt di chuyển chậm hơn và chủ yếu đi xuống dưới. Chỉ số 74,8% trong ảnh là độ ẩm phòng tại thời điểm chụp. Để xác định độ ẩm có giảm hay không, cần theo dõi thêm dữ liệu cảm biến theo thời gian.
-
+**2. Dry Mode**
+- Sử dụng các hạt luồng khí màu tím nhạt.
+- Chuyển động chậm hơn so với chế độ Cool.
+- Luồng khí chủ yếu di chuyển theo hướng xuống dưới, mô phỏng chế độ hút ẩm.
 <img width="1917" height="911" alt="Screenshot 2026-12-24 200058" src="https://github.com/user-attachments/assets/04785f0e-f1f6-40f0-8a1f-de0257645c91" />
 
-*Hình 3.2.2. Giao diện hiển thị Dry và hiệu ứng luồng khí mô phỏng chế độ hút ẩm.*
-
-#### 3.2.3. Chế độ quạt – Fan
-
-1. Từ chế độ **Dry**, em giữ nguyên nguồn điều hòa và chọn **Fan** trong danh sách **Mode**.
-2. Em kiểm tra bảng điều khiển đã hiển thị **Fan**, sau đó quan sát các hạt trước bảng và phía trên dãy bàn đầu tiên.
-3. Em so sánh độ lan sang hai bên của luồng khí với hướng chuyển động ở chế độ Dry.
-
-**Kết quả quan sát.** Các hạt chuyển sang màu trắng, di chuyển nhanh và dao động theo phương ngang. Hiệu ứng này biểu diễn sự lưu thông không khí trong lớp. Trên giao diện, thanh nhiệt độ vẫn hiển thị 24 °C.
-
+**3. Fan Mode**
+- Sử dụng các hạt luồng khí màu trắng.
+- Các hạt di chuyển nhanh và dao động theo phương ngang.
+- Mô phỏng hoạt động lưu thông không khí mà không tập trung vào làm lạnh.
 <img width="1917" height="917" alt="Screenshot 2026-12-24 200119" src="https://github.com/user-attachments/assets/0295cfac-ec91-45c8-a790-0cf42317cedc" />
 
-*Hình 3.2.3. Chế độ Fan với các hạt màu trắng lan sang hai bên.*
-
-#### 3.2.4. Chế độ tự động – Auto
-
-1. Em giữ điều hòa ở trạng thái **ON** và chuyển **Mode** từ **Fan** sang **Auto**.
-2. Em kiểm tra ô **Mode** đã hiển thị **Auto** và nhiệt độ cài đặt vẫn là 24 °C.
-3. Em giữ nguyên góc nhìn để so sánh hiệu ứng mới với hai chế độ Fan và Dry.
-
-**Kết quả quan sát.** Các hạt chuyển từ màu trắng sang xanh ngọc. Tốc độ chuyển động chậm hơn Fan và nhanh hơn Dry. Phép thử này xác nhận mô hình hiển thị đúng hiệu ứng Auto. Việc tự điều chỉnh theo cảm biến cần được kiểm thử riêng.
-
+**4. Auto Mode**
+- Sử dụng các hạt luồng khí màu xanh ngọc.
+- Tốc độ chuyển động ở mức trung bình.
+- Hiệu ứng được sử dụng để biểu diễn chế độ tự động.
 <img width="1917" height="917" alt="Screenshot 2026-12-24 200146" src="https://github.com/user-attachments/assets/f931cf9c-3907-49d1-96e8-2cb51879ffe9" />
 
-*Hình 3.2.4. Điều hòa ở chế độ Auto với hiệu ứng luồng khí màu xanh ngọc.*
-
-#### 3.2.5. Tắt điều hòa – OFF
-
-1. Để tái hiện đúng cấu hình trong ảnh, em chuyển **Mode** về **Cool** và đặt **Temperature** ở 26 °C.
-2. Em bỏ chọn **Power** trong mục **Air Conditioner**, đồng thời giữ đèn lớp học ở trạng thái **ON** với độ sáng 100%.
-3. Em kiểm tra nhãn **OFF** màu đỏ và quan sát khu vực phía dưới điều hòa để xác định các hạt luồng khí đã biến mất.
-
-**Kết quả quan sát.** Mô hình ngừng hiển thị luồng khí, trong khi đèn lớp học vẫn sáng. Ô **Mode** và thanh **Temperature** vẫn giữ giá trị Cool và 26 °C. Có thể xác định điều hòa đã tắt qua ô **Power** không được chọn, nhãn **OFF** và việc không còn hạt chuyển động.
-
+**5. OFF**
+- Khi điều hòa tắt, hệ thống ẩn toàn bộ hiệu ứng luồng khí.
+- Mô hình 3D không còn hiển thị các hạt chuyển động.
 <img width="1917" height="972" alt="image" src="https://github.com/user-attachments/assets/c579a873-3ef1-4d4c-a927-4f329155dbfb" />
 
-*Hình 3.2.5. Điều hòa đã tắt, đèn lớp học vẫn hoạt động.*
-
-**Phạm vi kiểm thử.** Ảnh chụp thể hiện trạng thái nguồn, chế độ và màu của các hạt tại từng thời điểm. Tốc độ và hướng chuyển động cần được quan sát trực tiếp khi mô hình chạy. Để kiểm tra đồng bộ Device Shadow, đối chiếu lệnh đã gửi trong `desired` với trạng thái thiết bị xác nhận trong `reported` và kiểm tra phần chênh lệch `delta`.
-
-### 3.3. Cách triển khai
+### 2.3. Cách triển khai
 Bổ sung hệ thống tạo và chuyển động các hạt luồng khí trong mô hình 3D bằng Three.js.
 
 Các thuộc tính của hiệu ứng được thay đổi tùy theo chế độ điều hòa, bao gồm:
@@ -277,7 +197,7 @@ Các thuộc tính của hiệu ứng được thay đổi tùy theo chế độ
 
 Frontend nhận thông tin trạng thái và chế độ điều hòa từ API, sau đó cập nhật hiệu ứng tương ứng trên mô hình 3D.
 
-### 3.4. Các hàm và thành phần được sử dụng
+### 2.4. Các hàm và thành phần được sử dụng
 
 Để tạo hiệu ứng luồng khí cho điều hòa, hệ thống sử dụng Three.js kết hợp với cơ chế tạo và cập nhật vị trí các hạt trong không gian 3D.
 
@@ -324,7 +244,7 @@ Mỗi lần được gọi, hàm sẽ:
 
 Ngoài ra, trong vòng lặp animation của mô hình 3D, hệ thống sử dụng `THREE.Clock` và `clock.getDelta()` để xác định khoảng thời gian giữa hai khung hình. Giá trị này được truyền vào `animateAirflow(deltaTime)` nhằm giúp chuyển động của các hạt ổn định theo thời gian.
 
-### 3.5. Quy trình hoạt động của hiệu ứng
+### 2.5. Quy trình hoạt động của hiệu ứng
 
 Quy trình cập nhật hiệu ứng luồng khí được thực hiện như sau:
 
