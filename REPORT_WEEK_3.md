@@ -1,6 +1,8 @@
 # BÁO CÁO TUẦN 3 – CLASSROOM DIGITAL TWIN — Triển khai S3 và kiểm tra kết nối MQTT
 Nguyễn Đặng Gia Bảo · 24110007 · Cloud Computing · GVHD Huỳnh Xuân Phụng
 
+## TASK 3 & 4: TỔ CHỨC MÃ NGUỒN BACKEND KIỂM THỬ 
+
 ## 1. Đưa mô hình lớp học lên S3
 
 Tuần này, em đưa giao diện Three.js lên S3 và kiểm tra cách xử lý lệnh khi điều hòa mất kết nối.
@@ -73,8 +75,6 @@ Em khôi phục ba shadow đã thay đổi và gửi yêu cầu xóa API, Lambda
 [2868284](https://github.com/MaDaiVi/FinalProject_Cloud_Computing/commit/28682846a1b43c657d76d9cc36864e6791099df8) — Mười ảnh của Nguyễn Đặng Gia Bảo trong week2_NguyenDangGiaBao.
 
 [55808b4](https://github.com/MaDaiVi/FinalProject_Cloud_Computing/commit/55808b4e6bd60ba8805c54ec3e2d6b9875be11ae) — Năm ảnh của Mã Đại Vĩ trong week2_MaDaiVi.
-
-## TASK 2: TỔ CHỨC MÃ NGUỒN BACKEND
 
 ### 4. Mục tiêu
 
