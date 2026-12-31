@@ -133,7 +133,6 @@ Phần này tổng hợp toàn bộ kết quả kiểm thử từ **Tuần 1 đ�
 - [aws-week4.log](Evidences_Week4_NguyenDangGiaBao/aws-week4.log) — Nhật ký CloudShell ngày `31/12/2026` (`SHA-256: dec57f4cd82a14a453ae2ef7b0feb6626402e684932c5256eea07ade7ab483b1`).
 - [local.txt](Evidences_Week4_NguyenDangGiaBao/local.txt) — Kết quả `10/10` kiểm thử JavaScript và `4/4` kiểm thử Python (`0,007 s`).
 - [cleanup4.txt](Evidences_Week4_NguyenDangGiaBao/cleanup4.txt) — Kiểm tra tài nguyên còn lại lúc `04:15:51 UTC` và xác nhận sạch tài nguyên lúc `04:16:17 UTC`.
-- [demo.mp4](Evidences_Week4_NguyenDangGiaBao/demo.mp4) — Video minh họa dài 1 phút 21 giây (dùng ảnh giao diện tuần 3 và số liệu tuần 4).
 - [Mục lục minh chứng tuần 4](Evidences_Week4_NguyenDangGiaBao/README.md) — Đối chiếu nhanh các tệp minh chứng với từng ca kiểm thử.
 
 ### 7.4. Tổng kết đánh giá kiểm thử 4 tuần
