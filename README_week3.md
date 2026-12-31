@@ -476,11 +476,14 @@ Với từng chế độ, tìm dòng MQTT RX rồi kiểm tra dòng MQTT CONFIRM
 - [Dòng 8 của site.log](Evidences_Week3_NguyenDangGiaBao/site.log#L8) ghi việc lưu nhật ký và xóa nhóm log CloudWatch lúc 12:20:02.
 
 ## TỔNG KẾT TUẦN 3
+Trong tuần 3, nhóm đã tập trung hoàn thiện khả năng triển khai, trực quan hóa và kiểm thử hệ thống Classroom Digital Twin. Các công việc chính đã thực hiện bao gồm:
 
-Trong tuần 3, đã hoàn thành 3 công việc chính:
+1. **Triển khai Frontend lên AWS S3:** Hoàn thành build và đưa giao diện lên S3 bằng Static Website Hosting. Website có thể truy cập thông qua URL công khai, đồng thời đã cấu hình quyền truy cập và CORS để kết nối với API Gateway.
 
-1. Triển khai frontend lên AWS S3 bằng Static Website Hosting, cho phép truy cập hệ thống thông qua URL công khai.
-2. Tổ chức mã nguồn hai AWS Lambda vào thư mục `backend/` để thuận tiện quản lý và phát triển.
-3. Hoàn thiện hiệu ứng luồng khí cho các chế độ điều hòa trên mô hình 3D, giúp việc hiển thị hoạt động của thiết bị trực quan hơn.
+2. **Hoàn thiện hiệu ứng điều hòa trên mô hình 3D:** Bổ sung hiệu ứng luồng khí bằng Three.js cho các chế độ Cool, Dry, Fan và Auto. Mỗi chế độ có màu sắc, tốc độ và hướng chuyển động khác nhau. Khi điều hòa tắt, hiệu ứng luồng khí cũng được ẩn đi.
 
-Nhìn chung, các công việc trong tuần 3 đã giúp dự án hoàn thiện hơn về khả năng triển khai, quản lý mã nguồn và trải nghiệm trực quan khi sử dụng hệ thống.
+3. **Tổ chức lại mã nguồn AWS Lambda:** Đưa mã nguồn của hai Lambda `ClassroomDeviceAPI` và `ProcessClassroomSensorData` vào thư mục `backend/lambda/`, phân chia theo từng chức năng để thuận tiện cho việc quản lý, chỉnh sửa và lưu trữ trên GitHub.
+
+4. **Kiểm thử hoạt động của hệ thống:** Tiến hành kiểm tra các chế độ điều hòa trên giao diện 3D, đối chiếu trạng thái Desired và Reported của Device Shadow, đồng thời thử nghiệm khả năng nhận lại lệnh sau khi thiết bị kết nối MQTT trở lại. Ngoài ra, nhóm cũng kiểm tra hoạt động của API Gateway, Lambda, dữ liệu lưu trong DynamoDB và nhật ký trên CloudWatch.
+
+Nhìn chung, sau tuần 3, hệ thống Classroom Digital Twin đã có thể triển khai và truy cập thông qua website công khai, hỗ trợ điều khiển thiết bị với hiệu ứng trực quan trên mô hình 3D. Các thành phần AWS cũng đã được kiểm tra thông qua những kịch bản thực tế, giúp đánh giá khả năng kết nối, đồng bộ trạng thái và lưu trữ dữ liệu của hệ thống.
