@@ -1,20 +1,4 @@
 # A Classroom Digital Twin: Device Shadow and 3D Visualization
-## Tuần 3 · 20/12/2026
-
-[Báo cáo](REPORT_WEEK_3.md) · [Ảnh và log](evidence/week3/) · [Lambda và triển khai](backend/) · [Minh chứng tuần 2 theo thành viên](README_week2.md)
-
-- [Website S3 trong phiên](http://classroom-demo-d3690992fb27.s3-website-us-east-1.amazonaws.com/) đã dọn sau demo. Ảnh chụp qua S3 HTTPS dùng dữ liệu mẫu. CloudShell kiểm tra riêng MQTT thật với API ký IAM.
-- Mở giao diện cục bộ trong frontend bằng `npm ci` và `npm run dev`. Để tạo đúng ba tệp cho backend/site.py, từ thư mục gốc sau khi cài thư viện chạy `npx --yes esbuild@0.25.12 frontend/src/main.js --bundle --minify --outfile=site/app.js`. Sao chép frontend/index.html vào site/index.html, thay thẻ script bằng `<link rel="stylesheet" href="app.css"><script type="module" src="app.js"></script>`.
-- Khi tích hợp trực tiếp cần một dịch vụ trung gian được xác thực để ký yêu cầu IAM. Không đưa khóa AWS vào frontend. Nếu không đặt window.CLASSROOM_API, dashboard chạy mô phỏng tại trình duyệt.
-
-
-## Kiểm thử tuần 2 trên Learner Lab · 18/12/2026
-
-[Báo cáo tuần 2](REPORT_WEEK_2.md) · [Mã kiểm thử và minh chứng](evidence/week2/)
-
-Đèn và điều hòa đã đồng bộ qua Device Shadow trong lần thử bằng HTTPS. Bốn mẫu cảm biến đã được đối chiếu với DynamoDB. API thử nghiệm dùng IAM và đã được yêu cầu xóa sau phiên. Phần kiểm thử xuyên suốt từ Three.js qua MQTT sẽ thực hiện riêng.
-
-
 
 ## 1. Thông tin dự án
 
@@ -22,18 +6,18 @@
 | -------------------- | ------------------------------------------------------------ |
 | Tên dự án            | A Classroom Digital Twin: Device Shadow and 3D Visualization |
 | Môn học              | Cloud Computing                                              |
-| Giảng viên hướng dẫn | Huỳnh Xuân Phụng                                             |
-| Hình thức thực hiện  | Nhóm 2 người                                                      |
+| Giảng viên hướng dẫn | TS.Huỳnh Xuân Phụng                                          |
+| Hình thức thực hiện  | Nhóm 2 người                                                 |
 | Nền tảng Cloud       | Amazon Web Services (AWS)                                    |
 | Khu vực triển khai   | US East (N. Virginia) – `us-east-1`                          |
-| Giai đoạn            | Phase 1 – Working Prototype                                  |
 | Thời gian thực hiện  | 4 tuần theo kế hoạch dự án                                   |
+| Sinh viên thực hiện  | Mã Đại Vĩ 24110067                                           |
+| Sinh viên thực hiện  | Nguyễn Đặng Gia Bảo 24110007                                 |
 
 ## 2. Giới thiệu dự án
-
 ### 2.1. Tổng quan
 
-Dự án xây dựng một mô hình Digital Twin (bản sao kỹ thuật số) của một phòng học, trong đó các thiết bị vật lý hoặc thiết bị mô phỏng được đồng bộ trạng thái với hệ thống trên nền tảng AWS.
+Dự án xây dựng một mô hình Digital Twin của một phòng học, trong đó các thiết bị vật lý hoặc thiết bị mô phỏng được đồng bộ trạng thái với hệ thống trên nền tảng AWS.
 
 Hệ thống mô phỏng các thiết bị trong phòng học gồm:
 
@@ -59,17 +43,6 @@ Dự án hướng đến các mục tiêu:
 7. Lưu trữ dữ liệu cảm biến bằng Amazon DynamoDB.
 8. Xây dựng giao diện Digital Twin 3D bằng Three.js.
 9. Tạo khả năng điều khiển thiết bị từ giao diện web và quan sát sự thay đổi trạng thái.
-
-### 2.3. Phạm vi thực hiện
-
-Trong giai đoạn Phase 1, dự án tập trung xây dựng một phiên bản hoạt động được (Working Prototype), chứng minh khả năng kết nối và đồng bộ giữa thiết bị mô phỏng, AWS Cloud và giao diện 3D.
-
-Hệ thống sử dụng AWS IoT Core, Lambda, API Gateway, DynamoDB và dự kiến sử dụng S3 để triển khai giao diện web.
-
-AWS IoT TwinMaker không được sử dụng trong dự án.
-
----
-
 ## 3. Kiến trúc hệ thống
 
 ### 3.1. Sơ đồ kiến trúc
@@ -372,17 +345,18 @@ Ví dụ bản ghi độ ẩm:
 }
 ```
 
-### Kết quả ghi nhận
+### Kết quả ghi nhận thực tế ở AWS
+Dữ liệu như là nhiệt độ và độ ẩm được gửi theo kiểu real time và ghi nhận ở DynamoDB.
+Cách cụ thể để xem được dữ liệu được ghi lại này là: Vào DynamoDB ->Chọn Explore Items rồi chọn ClassroomSensorHistory->Sau đó tiếp tục nhìn vào dưới phần Table: ClassroomSensorHistory - Items returned để xem các giá trị dữ liệu được trả về. Do là độ ẩm trả ra nhiều quá không thấy được luôn phần của nhiệt độ, nên là thầy có thể check dữ liệu nhiệt độ trả về bằng cách vào Filter ->Chọn deviceId -> Chọn Equals to-> Nhập Value là Classroom-Temperature-01 và chọn Run để xem dữ liệu trả về ở phần Table: ClassroomSensorHistory.
 
-Trong lần kiểm tra DynamoDB đã ghi nhận 9 bản ghi:
+Cụ thể các giá trị mà chúng em ghi nhận được như sau
 
-| Thiết bị           | Số bản ghi quan sát được | Một số giá trị mẫu              |
-| ------------------ | -----------------------: | ------------------------------- |
-| Temperature Sensor |                        5 | 27.6, 28.5, 28.1, 27.0, 31.2 °C |
-| Humidity Sensor    |                        4 | 76.7, 61.5, 51.1, 77.0 %        |
-| Tổng               |                        9 | 9 bản ghi                       |
+| Thiết bị           | Số bản ghi quan sát được tại thời điểm hoàn thành readme này | Một số giá trị mẫu              |
+| ------------------ | -----------------------------------------------------------: | ------------------------------- |
+| Temperature Sensor |                                                           50 | 27.6, 28.5, 28.1, 27.0, 31.2 °C |
+| Humidity Sensor    |                                                           50 | 76.7, 61.5, 51.1, 77.0 %        |
 
-Đây là số bản ghi được quan sát tại một thời điểm trong quá trình thử nghiệm, không phải tổng số dữ liệu của toàn bộ dự án.
+Đây là số bản ghi được quan sát tại một thời điểm trong quá trình thử nghiệm, cụ thể là em lấy 5 bản ghi đầu tiên để dẫn chứng số liệu
 
 ---
 
@@ -532,7 +506,7 @@ Classroom-Digital-Twin/
 │   └── (Chưa triển khai module riêng)
 │
 ├── docs/
-│   └── Xem thêm evidence/week2/ tại thư mục gốc
+│   └── (Đang bổ sung tài liệu và minh chứng)
 │
 ├── certificates/
 │   └── (Chứng chỉ AWS IoT – không đưa lên GitHub)
@@ -636,11 +610,7 @@ http://localhost:5173/
 - DynamoDB `ClassroomSensorHistory`.
 - API Gateway `ClassroomDigitalTwinAPI`.
 
-Cần bảo đảm Lambda có quyền truy cập IoT Data Plane và DynamoDB thông qua IAM execution role phù hợp.
-
-**Bảo mật:** Không commit private key, certificate, thông tin xác thực AWS hoặc các file cấu hình chứa secret lên GitHub.
-
----
+Do là vấn đề bảo mật nên em sẽ không commit private key, certificate, thông tin xác thực AWS hoặc các file cấu hình chứa secret lên GitHub.
 
 ## 13. Những phần chưa hoàn thành
 
@@ -654,14 +624,10 @@ Tại thời điểm cập nhật tài liệu, dự án vẫn đang trong giai �
 | Lịch sử cảm biến       | Mới lưu DynamoDB           | Xây dựng chức năng truy vấn và hiển thị lịch sử  |
 | Kiểm thử tổng thể      | Chưa hoàn thành            | Kiểm thử toàn bộ luồng từ simulator đến frontend |
 | Bảo mật API            | Cần cải thiện              | Xem xét xác thực và phân quyền                   |
-| Tài liệu và minh chứng | Đã có log tuần 2 | [Nhật ký CloudShell](evidence/week2/aws.txt) |
+| Tài liệu và minh chứng | Đang bổ sung               | Hoàn thiện sơ đồ, ảnh chụp và báo cáo            |
 
----
 
 ## 14. Những hạn chế hiện tại của project
-### 14.2. Dữ liệu cảm biến được tạo ngẫu nhiên
-### 14.3. Chưa có cơ chế xác thực người dùng
-### 14.4. Hiệu ứng 3D chưa phản ánh đầy đủ chế độ điều hòa
 Đầu tiên là Project của tụi em hiện tại có tích hợp hiển thị trạng thái bật tắt của máy lạnh nhưng chỉ dừng lại ở việc là hiển thị màu sắc thay đổi khi bật tắt thôi chứ chưa thể hiện rõ các hiệu ứng Cool, Dry, Fan và Auto của máy lạnh. Hạn chế thứ hai đó là Frontend của tụi em hiện tại chạy trên máy tính cá nhân bằng Vite development server và chưa triển khai frontend lên môi trường Cloud. Thứ ba là khi chạy project thì tụi em thấy độ trễ khi mà tương tác từ dashboard với lớp học còn khá là chậm, ví dụ như em thực hiện bật đèn thì phải khoảng 10 giây sau mới thấy rõ sự thay đổi, mặc dù ghi log theo thời gian thực ở vscode thì hiển thị ngay nhưng mà ở dao diện thì em thấy khá là chậm
 
 ## 15. Kế hoạch phát triển tiếp theo của nhóm
@@ -702,4 +668,11 @@ GitHub: [https://github.com/MaDaiVi/FinalProject_Cloud_Computing](https://github
 
 **Course:** Cloud Computing – HK1 2026–2027
 
-**Instructor:** Huỳnh Xuân Phụng
+**Instructor:** TS.Huỳnh Xuân Phụng
+
+## Một số hình ảnh liên quan đến project
+<img width="1897" height="945" alt="image" src="https://github.com/user-attachments/assets/02671acb-31b9-4a5e-acb4-f49cddf3cb91" />
+
+<img width="1915" height="977" alt="image" src="https://github.com/user-attachments/assets/bc3dd2ae-d9e8-4185-bc59-774f3ad08d60" />
+
+
