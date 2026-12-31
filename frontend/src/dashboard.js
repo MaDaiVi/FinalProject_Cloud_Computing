@@ -1,5 +1,5 @@
 
-const API_URL = 'https://4mk5aifxoj.execute-api.us-east-1.amazonaws.com';
+const API_URL = window.CLASSROOM_API || 'https://4mk5aifxoj.execute-api.us-east-1.amazonaws.com';
 
 const DEVICES = {
     light: 'Classroom-Light-01',
@@ -111,11 +111,18 @@ export function initDashboard() {
     const $ = (id) => document.getElementById(id);
 
     let refreshing = false;
+    let refreshAgain = false;
+    const sending = new Set();
+    const retry = document.createElement('button');
+    retry.textContent = 'Kết nối lại';
+    retry.hidden = true;
+    retry.addEventListener('click', refreshDashboard);
+    $('lastUpdate').parentElement.appendChild(retry);
 
     async function getDevice(deviceId) {
         const response = await fetch(
             `${API_URL}/devices/${deviceId}`,
-            { cache: 'no-store' }
+            { cache: 'no-store', signal: AbortSignal.timeout(10000) }
         );
 
         if (!response.ok) {
@@ -130,6 +137,7 @@ export function initDashboard() {
             `${API_URL}/devices/${deviceId}`,
             {
                 method: 'PUT',
+                signal: AbortSignal.timeout(10000),
                 headers: {
                     'Content-Type': 'application/json'
                 },
@@ -146,25 +154,31 @@ export function initDashboard() {
         return response.json();
     }
 
-    function getState(shadow, type) {
-        return shadow?.state?.reported?.[type]
-            ?? shadow?.state?.desired?.[type];
+    function getState(shadow, key) {
+        return shadow?.state?.reported?.[key];
     }
 
-    function isReported(shadow, desired) {
-        const reported = shadow?.state?.reported || {};
-
-        return Object.entries(desired).every(
-            ([key, value]) => reported[key] === value
+    function syncStatus(type, shadow) {
+        const { reported = {}, desired = {} } = shadow?.state || {};
+        // A reload loses the local command but not the difference in the shadow.
+        const differs = values => Object.entries(values).some(
+            ([key, value]) => value !== null && key !== 'welcome' && reported[key] !== value
         );
+        if (!sending.has(type) && waiting[type] && !differs(waiting[type])) {
+            waiting[type] = null;
+        }
+        const pending = sending.has(type) || !!waiting[type] || differs(desired);
+        setStatus(type === 'ac' ? 'acStatus' : 'lightStatus', reported.power, pending);
+        lockDevice(type, pending);
+        return reported;
     }
 
     function setStatus(id, power, isWaiting = false) {
         const element = $(id);
 
         element.textContent = isWaiting
-            ? 'WAITING...'
-            : (power === 'ON' ? 'ON' : 'OFF');
+            ? 'Đang chờ xác nhận'
+            : (power ?? 'Chưa xác nhận');
 
         element.classList.toggle('active', !isWaiting && power === 'ON');
         element.classList.toggle('pending', isWaiting);
@@ -181,73 +195,27 @@ export function initDashboard() {
     }
 
     function updateLight(shadow) {
-        const reported = shadow?.state?.reported || {};
-        const pending = waiting.light;
-
-        if (pending && isReported(shadow, pending)) {
-            waiting.light = null;
-        }
-
-        const isWaiting = waiting.light !== null;
-
-        const power = reported.power
-            ?? getState(shadow, 'power');
-
-        const brightness = isWaiting
-            ? waiting.light.brightness ?? getState(shadow, 'brightness')
-            : getState(shadow, 'brightness');
-
+        const { power, brightness } = syncStatus('light', shadow);
         $('lightPower').checked = power === 'ON';
-        $('brightness').value = brightness ?? 70;
-        $('brightnessValue').textContent = `${brightness ?? 70}%`;
-
-        setStatus('lightStatus', power, isWaiting);
-        lockDevice('light', isWaiting);
-
-        window.updateClassroomLight?.(
-            reported.power ?? power,
-            reported.brightness ?? brightness
-        );
+        if (brightness != null) $('brightness').value = brightness;
+        $('brightnessValue').textContent = brightness == null ? '--' : brightness + '%';
+        window.updateClassroomLight?.(power, brightness ?? 0);
     }
 
     function updateAC(shadow) {
-        const reported = shadow?.state?.reported || {};
-        const pending = waiting.ac;
-
-        if (pending && isReported(shadow, pending)) {
-            waiting.ac = null;
-        }
-
-        const isWaiting = waiting.ac !== null;
-
-        const power = reported.power
-            ?? getState(shadow, 'power');
-
-        const temperature = isWaiting
-            ? waiting.ac.temperature ?? getState(shadow, 'temperature')
-            : getState(shadow, 'temperature');
-
-        const mode = isWaiting
-            ? waiting.ac.mode ?? getState(shadow, 'mode')
-            : getState(shadow, 'mode');
-
+        const { power, temperature, mode } = syncStatus('ac', shadow);
         $('acPower').checked = power === 'ON';
-        $('acTemperature').value = temperature ?? 26;
-        $('acTemperatureValue').textContent = `${temperature ?? 26}°C`;
-        $('acMode').value = mode ?? 'cool';
-
-        setStatus('acStatus', power, isWaiting);
-        lockDevice('ac', isWaiting);
-
-        window.updateClassroomAC?.(
-            reported.power ?? power,
-            reported.temperature ?? temperature,
-            reported.mode ?? mode
-        );
+        if (temperature != null) $('acTemperature').value = temperature;
+        $('acTemperatureValue').textContent = temperature == null ? '--' : temperature + '°C';
+        $('acMode').value = mode ?? '';
+        window.updateClassroomAC?.(power, temperature ?? '--', mode ?? 'unknown');
     }
 
     async function refreshDashboard() {
-        if (refreshing) return;
+        if (refreshing) {
+            refreshAgain = true;
+            return;
+        }
 
         refreshing = true;
 
@@ -261,6 +229,7 @@ export function initDashboard() {
 
             updateLight(light);
             updateAC(ac);
+            retry.hidden = !($('acMode').disabled || $('lightPower').disabled);
 
             const temperatureValue = getState(temperature, 'temperature');
             const humidityValue = getState(humidity, 'humidity');
@@ -275,13 +244,16 @@ export function initDashboard() {
                     ? `${humidityValue} %`
                     : '-- %';
 
-            $('connectionStatus').textContent = 'AWS Connected';
+            $('connectionStatus').textContent = window.CLASSROOM_DEMO ? 'Demo · Dữ liệu mẫu' : 'API trực tuyến';
             $('connectionStatus').classList.add('connected');
 
             $('lastUpdate').textContent =
                 new Date().toLocaleTimeString('vi-VN');
 
         } catch (error) {
+            retry.hidden = false;
+            lockDevice('light', true);
+            lockDevice('ac', true);
             console.error('Dashboard error:', error);
 
             $('connectionStatus').textContent = 'Connection Error';
@@ -289,34 +261,26 @@ export function initDashboard() {
 
         } finally {
             refreshing = false;
+            if (refreshAgain) {
+                refreshAgain = false;
+                void refreshDashboard();
+            }
         }
     }
 
     async function sendCommand(type, deviceId, desired) {
-        if (waiting[type] !== null) return;
-
+        if (waiting[type] || sending.has(type)) return;
+        sending.add(type);
+        lockDevice(type, true);
+        setStatus(type === 'light' ? 'lightStatus' : 'acStatus', null, true);
         try {
             await updateDevice(deviceId, desired);
-
-            // PUT thành công chỉ có nghĩa AWS đã nhận lệnh.
-            // Tiếp tục chờ reported xác nhận.
             waiting[type] = desired;
-
-            lockDevice(type, true);
-
-            setStatus(
-                type === 'light' ? 'lightStatus' : 'acStatus',
-                null,
-                true
-            );
-
-            await refreshDashboard();
-
         } catch (error) {
             console.error(error);
-
-            alert('Không thể gửi lệnh điều khiển. Vui lòng kiểm tra kết nối.');
-
+            alert('Không thể gửi lệnh. Đang đọc lại trạng thái thiết bị.');
+        } finally {
+            sending.delete(type);
             await refreshDashboard();
         }
     }
@@ -361,7 +325,14 @@ export function initDashboard() {
         );
     });
 
+    lockDevice('ac', true);
+    lockDevice('light', true);
     refreshDashboard();
 
-    setInterval(refreshDashboard, 3000);
+    setInterval(() => {
+        if (!document.hidden) return refreshDashboard();
+    }, 3000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) return refreshDashboard();
+    });
 }
