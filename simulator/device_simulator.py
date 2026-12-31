@@ -143,10 +143,6 @@ def main():
         client.connect()
         time.sleep(1)
 
-    time.sleep(3)
-
-    for client in clients.values():
-        client.request_shadow()
 
     print("\nĐã khởi động mô phỏng 4 thiết bị.")
     print("Nhấn Ctrl + C để dừng.\n")

@@ -64,6 +64,9 @@ class IoTShadowClient:
 
         print(f"[{self.thing_name}] Đã đăng ký nhận Shadow topics.")
 
+        self._last_version = -1
+        self.request_shadow()
+
     def _on_message(self, client, userdata, message):
         try:
             payload = json.loads(message.payload.decode("utf-8"))
@@ -71,11 +74,19 @@ class IoTShadowClient:
             print(f"\n[{self.thing_name}] Nhận thông báo:")
             print(json.dumps(payload, indent=4, ensure_ascii=False))
 
-            if message.topic.endswith("/update/delta"):
-                desired = payload.get("state", {})
-
-                if self.on_delta:
-                    self.on_delta(desired)
+            if message.topic.endswith('/update/delta'):
+                changes = payload.get('state', {})
+            elif message.topic.endswith('/get/accepted'):
+                changes = payload.get('state', {}).get('delta', {})
+            else:
+                return
+            version = payload.get('version')
+            if version is not None:
+                if version <= getattr(self, '_last_version', -1):
+                    return
+                self._last_version = version
+            if changes and self.on_delta:
+                self.on_delta(changes)
 
         except (json.JSONDecodeError, UnicodeDecodeError) as error:
             print(f"[{self.thing_name}] Lỗi đọc message: {error}")
