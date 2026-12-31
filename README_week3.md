@@ -380,7 +380,49 @@ Em mở giao diện Classroom Digital Twin trên S3, kiểm tra dòng **AWS Conn
 
 **Phạm vi kiểm thử.** Ảnh chụp thể hiện trạng thái nguồn, chế độ và màu của các hạt tại từng thời điểm. Tốc độ và hướng chuyển động cần được quan sát trực tiếp khi mô hình chạy. Để kiểm tra đồng bộ Device Shadow, đối chiếu lệnh đã gửi trong `desired` với trạng thái thiết bị xác nhận trong `reported` và kiểm tra phần chênh lệch `delta` như ở mục 3.
 
-## 5. Kiểm thử thêm MQTT và theo dõi trên CloudWatch
+## 1. Đưa mô hình lớp học lên S3
+
+Tuần này, em đưa giao diện Three.js lên S3 và kiểm tra cách xử lý lệnh khi điều hòa mất kết nối.
+
+### Website trong phiên thực hành ngày 20/12/2026
+
+Em tạo bucket riêng tại us-east-1, bật Static Website Hosting và chọn index.html làm trang mặc định. Chính sách chỉ cho phép đọc ba tệp giao diện. Em giữ nguyên cấu hình bảo mật cấp tài khoản. Bucket mang hai nhãn Project = ClassroomDigitalTwin và Owner = 24110007.
+
+http://classroom-demo-d3690992fb27.s3-website-us-east-1.amazonaws.com/
+
+https://classroom-demo-d3690992fb27.s3.us-east-1.amazonaws.com/index.html
+
+Lúc 19 giờ 17 phút 18 giây theo giờ Việt Nam, CloudShell nhận HTTP 200 cho index.html, app.js và app.css qua địa chỉ đầu tiên. Nội dung từng tệp khớp với bản đã tải lên. Trình duyệt chặn địa chỉ HTTP nên em dùng địa chỉ HTTPS của cùng bộ tệp để mở mô hình và chụp ảnh.
+
+![Giao diện cool](Evidences_Week3_NguyenDangGiaBao/cool.jpg)
+
+Hình 1. Giao diện S3 ở chế độ Cool. Dòng Demo cho biết giao diện đang dùng dữ liệu mẫu.
+
+### Phạm vi của bản công khai
+
+Bản S3 dùng dữ liệu mẫu. Em kiểm tra API có chữ ký và MQTT riêng trên CloudShell. Tuần 4 cần đo toàn bộ luồng từ thao tác trên web đến phản hồi MQTT.
+
+## 2. Khi điều hòa mất kết nối
+
+### Cách giao diện xử lý lệnh mới
+
+Trước đây, nếu reported chưa có dữ liệu, giao diện có thể dùng desired để vẽ mô hình. Khi đó, máy lạnh có thể đổi màu dù thiết bị chưa nhận lệnh. Trong bản mới, mô hình lấy trạng thái từ reported. Nếu giá trị yêu cầu còn khác, giao diện giữ nguyên chế độ cũ, khóa các nút điều hòa và hiện thông báo chờ.
+
+![Giao diện pending](Evidences_Week3_NguyenDangGiaBao/pending.jpg)
+
+Hình 2. Khi chọn Dry trong lúc ngắt mô phỏng, mô hình vẫn giữ Cool và chờ xác nhận.
+
+|Chế độ|Dấu hiệu trên mô hình|Kết quả kiểm tra giao diện|
+|---|---|---|
+|Cool|Luồng gió màu xanh dương|Màn hình hiển thị Cool và nhiệt độ đặt 24 °C.|
+|Dry|Luồng gió màu cam, di chuyển chậm hơn|Sau khi kết nối lại, trạng thái đổi từ chờ sang Dry.|
+|Fan|Luồng gió xanh lá, tốc độ cao hơn|Thanh nhiệt độ bị khóa. Giá trị đặt được thay bằng dấu gạch ngang.|
+
+### Cách kiểm tra lại
+
+Từ Cool, chọn Ngắt mô phỏng rồi đổi sang Dry. Trước khi kết nối lại, kiểm tra thông báo chờ và màu trên mô hình. Sau khi khôi phục kết nối, thử Fan và kiểm tra thanh nhiệt độ. Bốn ảnh gốc nằm trong Evidences_Week3_NguyenDangGiaBao, gồm cool.jpg, pending.jpg, dry.jpg và fan.jpg.
+
+## 3. Kiểm thử MQTT và theo dõi trên CloudWatch
 
 ### Luồng kiểm thử trên AWS Learner Lab
 
