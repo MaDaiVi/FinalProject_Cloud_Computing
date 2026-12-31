@@ -827,8 +827,12 @@ Cấu trúc tổng quát của repository:
 Classroom-Digital-Twin/
 │
 ├── backend/
-│   ├── ClassroomDeviceAPI/
-│   └── ProcessClassroomSensorData/
+|   └── lambda/
+│     ├── ClassroomDeviceAPI/
+│     └── ProcessClassroomSensorData/
+|   └── app.py/
+|   └── run.py/
+|   └── site.py/
 │
 ├── frontend/
 │   ├── index.html
@@ -859,25 +863,22 @@ Classroom-Digital-Twin/
 ├── README_week2.md
 ├── README_week3.md
 └── README_week4.md
-```
 
-*Lưu ý: Đây là cấu trúc tổng quát để giới thiệu các thành phần chính. Các file build, file cấu hình hoặc tài liệu bổ sung có thể xuất hiện tùy theo trạng thái repository.*
+<img width="301" height="751" alt="image" src="https://github.com/user-attachments/assets/7223714a-77b4-47f5-91c2-8386b6ba4fbe" />
 
----
+<img width="312" height="820" alt="image" src="https://github.com/user-attachments/assets/ef4de96d-b96c-4ad0-8074-88dd753f2932" />
+
+
 
 ## 17. Hạn chế và hướng phát triển
 
 Mặc dù hệ thống đã hoàn thành các chức năng và kiểm thử trong phạm vi dự án, vẫn còn một số điểm có thể cải thiện.
 
-### 17.1. Tích hợp phần cứng IoT thực tế
-
-Hiện tại, các thiết bị được mô phỏng bằng Python Simulator. Trong tương lai có thể tích hợp ESP32 hoặc các thiết bị IoT thật để kiểm tra hoạt động trong môi trường thực tế.
-
-### 17.2. Hoàn thiện cơ chế xác thực người dùng
+### 17.1. Hoàn thiện cơ chế xác thực người dùng
 
 Trong các bài kiểm thử, nhóm đã sử dụng SigV4 để xác thực yêu cầu API. Khi triển khai dài hạn, có thể tích hợp Amazon Cognito Identity Pool hoặc cơ chế xác thực người dùng phù hợp để cấp thông tin xác thực tạm thời, thay vì sử dụng cơ chế ký request thử nghiệm trên trình duyệt.
 
-### 17.3. Mở rộng lưu trữ và phân tích dữ liệu
+### 17.2. Mở rộng lưu trữ và phân tích dữ liệu
 
 Có thể bổ sung:
 
@@ -886,7 +887,7 @@ Có thể bổ sung:
 - Cảnh báo khi nhiệt độ hoặc độ ẩm vượt ngưỡng.
 - Thống kê tình trạng hoạt động của thiết bị.
 
-### 17.4. Cải thiện hệ thống Digital Twin
+### 17.3. Cải thiện hệ thống Digital Twin
 
 Có thể tiếp tục phát triển:
 
@@ -900,13 +901,23 @@ Có thể tiếp tục phát triển:
 
 ## 18. Kết luận
 
-Sau bốn tuần thực hiện, nhóm đã xây dựng được hệ thống Classroom Digital Twin với khả năng kết nối thiết bị IoT mô phỏng đến AWS Cloud, quản lý trạng thái thông qua Device Shadow và điều khiển thiết bị từ giao diện web 3D.
+Sau bốn tuần thực hiện, nhóm đã hoàn thành việc xây dựng hệ thống Classroom Digital Twin với khả năng kết nối các thiết bị IoT mô phỏng đến AWS Cloud, quản lý trạng thái thông qua Device Shadow và điều khiển thiết bị từ giao diện web 3D. Mặc dù thời gian thực hiện không quá dài, nhưng trong quá trình triển khai, nhóm đã từng bước xây dựng được các thành phần cần thiết để hình thành một hệ thống tương đối hoàn chỉnh, từ mô phỏng thiết bị, xử lý dữ liệu, lưu trữ trên Cloud cho đến hiển thị và tương tác trực tiếp trên giao diện người dùng.
 
-Hệ thống sử dụng AWS IoT Core, AWS Lambda, Amazon API Gateway, Amazon DynamoDB, Amazon S3 và Amazon CloudWatch để hình thành luồng hoạt động từ thu thập dữ liệu cảm biến đến điều khiển thiết bị.
+Hệ thống sử dụng nhiều dịch vụ của AWS như AWS IoT Core, AWS Lambda, Amazon API Gateway, Amazon DynamoDB, Amazon S3 và Amazon CloudWatch để hình thành luồng hoạt động từ thu thập dữ liệu cảm biến đến điều khiển thiết bị. Thông qua dự án này, chúng em đã có cơ hội tiếp cận và ứng dụng những dịch vụ AWS đã được học trong học phần Điện toán Đám mây vào một bài toán cụ thể. Trước đây, khi học trên lớp, chúng em chủ yếu tìm hiểu các dịch vụ thông qua tài liệu, bài giảng và những ví dụ minh họa. Tuy nhiên, khi thực sự bắt tay vào xây dựng dự án, chúng em mới có thể hiểu rõ hơn cách các dịch vụ hoạt động, cách chúng giao tiếp với nhau và vai trò của từng thành phần trong một hệ thống Cloud hoàn chỉnh. Có những kiến thức khi chỉ đọc qua lý thuyết thì khá khó hình dung, nhưng khi tự cấu hình, triển khai và kiểm tra kết quả, chúng em lại hiểu vấn đề một cách rõ ràng hơn rất nhiều.
 
-Điểm quan trọng của dự án là đã kiểm thử được luồng hoạt động xuyên suốt từ trình duyệt đến thiết bị mô phỏng. Khi người dùng thực hiện thao tác, hệ thống cập nhật desired state, chuyển lệnh đến Simulator qua MQTT và nhận lại reported state để xác nhận kết quả trên mô hình 3D.
+Trong quá trình thực hiện, nhóm cũng gặp không ít khó khăn, đặc biệt là ở những phần liên quan đến kết nối MQTT, đồng bộ trạng thái giữa Device Shadow và Simulator, xử lý các yêu cầu API cũng như đảm bảo dữ liệu hiển thị trên Dashboard phản ánh đúng trạng thái của thiết bị. Có những thời điểm hệ thống đã nhận được lệnh điều khiển nhưng thiết bị mô phỏng chưa kịp phản hồi, hoặc trạng thái giữa desired và reported chưa đồng bộ như mong muốn. Để giải quyết những vấn đề này, nhóm phải kiểm tra lại từng thành phần, theo dõi log, đối chiếu dữ liệu giữa Simulator và AWS Cloud, từ đó tìm ra nguyên nhân và điều chỉnh chương trình. Những lần gặp lỗi và tự tìm cách khắc phục cũng giúp chúng em hiểu hơn về cách một hệ thống phân tán hoạt động, bởi chỉ cần một thành phần gặp vấn đề thì toàn bộ luồng xử lý có thể bị ảnh hưởng.
 
-Thông qua dự án, nhóm có cơ hội áp dụng các kiến thức về Cloud Computing, IoT, MQTT, Serverless Architecture, cơ sở dữ liệu NoSQL và phát triển ứng dụng web vào một bài toán thực tế.
+Một trong những kết quả mà nhóm cảm thấy có ý nghĩa nhất là đã kiểm thử được luồng hoạt động xuyên suốt từ trình duyệt đến thiết bị mô phỏng. Khi người dùng thực hiện thao tác trên giao diện 3D, hệ thống sẽ cập nhật trạng thái mong muốn (desired state), chuyển lệnh đến Simulator thông qua MQTT và nhận lại trạng thái thực tế (reported state) sau khi thiết bị xử lý xong. Nhờ cơ chế này, giao diện không chỉ đơn thuần thay đổi theo thao tác của người dùng mà còn có thể phản ánh kết quả thực tế từ thiết bị. Việc quan sát một thao tác trên trình duyệt có thể truyền qua nhiều dịch vụ AWS, đến thiết bị mô phỏng rồi quay trở lại giao diện dưới dạng trạng thái đã được đồng bộ là một trải nghiệm khá thú vị đối với nhóm. Đây cũng là phần giúp chúng em hiểu rõ hơn ý nghĩa của Digital Twin, khi mô hình trên môi trường số có thể phản ánh và tương tác với trạng thái của các thiết bị trong hệ thống.
+
+Bên cạnh đó, việc xây dựng giao diện bằng Three.js và triển khai lên Amazon S3 cũng giúp nhóm có thêm kinh nghiệm trong việc kết hợp giữa phát triển ứng dụng web và các dịch vụ điện toán đám mây. Nhóm không chỉ dừng lại ở việc tạo ra một mô hình 3D để quan sát mà còn cố gắng kết nối mô hình đó với dữ liệu thực tế từ hệ thống, bổ sung các chức năng điều khiển và hiệu ứng trực quan để người dùng dễ dàng nhận biết trạng thái của thiết bị. Qua đó, chúng em nhận thấy một dự án Cloud Computing không chỉ cần quan tâm đến việc cấu hình các dịch vụ riêng lẻ mà còn phải chú ý đến cách các thành phần phối hợp với nhau để tạo thành một sản phẩm có thể sử dụng và kiểm thử được.
+
+Ngoài những kiến thức chuyên môn, dự án còn giúp các thành viên rèn luyện thêm kỹ năng tìm kiếm tài liệu, đọc hiểu hướng dẫn kỹ thuật, phân tích lỗi, kiểm thử và phối hợp trong quá trình làm việc nhóm. Đặc biệt, khi làm việc với các dịch vụ AWS, không phải lúc nào giao diện cấu hình hay hướng dẫn trên tài liệu cũng giống hoàn toàn với những gì chúng em đang sử dụng. Vì vậy, nhóm phải chủ động tìm hiểu, thử nghiệm và điều chỉnh để phù hợp với môi trường triển khai thực tế. Đây là những kinh nghiệm mà chúng em nghĩ rằng sẽ rất hữu ích cho việc học tập cũng như các dự án sau này.
+
+Nhìn chung, dự án đã giúp nhóm có cái nhìn thực tế hơn về Điện toán Đám mây và cách ứng dụng các dịch vụ Cloud vào việc xây dựng một hệ thống IoT. Những gì đạt được không chỉ nằm ở việc hoàn thành các chức năng đã đề ra hay đạt kết quả kiểm thử, mà còn ở quá trình chúng em tự tìm hiểu, tự triển khai và hiểu được cách các công nghệ kết hợp với nhau. Nếu chỉ học lý thuyết, có thể chúng em sẽ biết một dịch vụ AWS dùng để làm gì, nhưng thông qua dự án này, chúng em đã có cơ hội trực tiếp trải nghiệm việc sử dụng dịch vụ đó trong một hệ thống cụ thể.
+
+Trong tương lai, nhóm mong muốn có thể tiếp tục phát triển dự án theo hướng thực tế hơn, chẳng hạn như tích hợp các thiết bị IoT phần cứng thật thay cho Simulator, mở rộng hệ thống để quản lý nhiều phòng học, bổ sung chức năng lưu trữ và trực quan hóa dữ liệu cảm biến theo thời gian, cũng như hoàn thiện cơ chế xác thực và phân quyền người dùng. Qua đó, hệ thống có thể tiến gần hơn đến một mô hình quản lý phòng học thông minh có khả năng ứng dụng trong thực tế.
+
+Cuối cùng, nhóm xin chân thành cảm ơn giảng viên đã hướng dẫn, cung cấp kiến thức và tạo điều kiện để chúng em có cơ hội thực hiện dự án này. Đây là một trải nghiệm học tập có ý nghĩa, giúp chúng em củng cố những kiến thức đã học, hiểu rõ hơn về các dịch vụ AWS và có thêm kinh nghiệm khi triển khai một hệ thống từ ý tưởng ban đầu đến sản phẩm có thể vận hành và kiểm thử được.
 
 ---
 
