@@ -28,7 +28,7 @@ Sơ đồ mô tả thiết kế chung. Mỗi Thing có Shadow riêng, cùng tên
 |---|---|
 | [1](README_week1.md) | Xây dựng hạ tầng, mô hình 3D và chương trình mô phỏng thiết bị. |
 | [2](README_week2.md) | Đo đồng bộ đèn 368 ms và máy lạnh 350 ms trong phiên của Bảo. Vĩ đối chiếu dữ liệu cảm biến qua log Lambda. |
-| [3](README_week3.md) | Đưa giao diện lên S3, tổ chức mã Lambda, kiểm tra hiệu ứng và tình huống mất kết nối. [Nhật ký website của Bảo](evidence/week3/site.log). |
+| [3](README_week3.md) | Đưa giao diện lên S3, tổ chức mã Lambda, kiểm tra hiệu ứng và tình huống mất kết nối. [Nhật ký website của Bảo](Evidences_Week3_NguyenDangGiaBao/site.log). |
 | [4](README_week4.md) | Kiểm tra quyền API, lệnh gửi khi ngoại tuyến, bốn trạng thái trực tuyến và dữ liệu cảm biến. Khôi phục trạng thái sau thử nghiệm. |
 
 [Video minh họa 1 phút 21 giây](Evidences_Week4_NguyenDangGiaBao/demo.mp4) dùng ảnh chung tuần 3 và số liệu tuần 4. [Mã kiểm thử](tests/) và [bằng chứng phiên AWS](Evidences_Week4_NguyenDangGiaBao/) được lưu riêng để đối chiếu.
