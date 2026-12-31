@@ -288,7 +288,7 @@ Nhìn chung, các công việc trong tuần 3 đã giúp dự án hoàn thiện 
 
 ## 19. Quy trình kiểm thử tuần 3
 
-Phần này hướng dẫn chạy lại ba nội dung sau tuần 2. Các kết quả dưới đây là **tiêu chí để đối chiếu**. Khi thực hành, ghi kết quả thực tế và chụp màn hình của chính phiên lab đang chạy.
+Các bước dưới đây dùng để chạy lại bài kiểm thử. Phần kết quả dẫn đến [minh chứng tuần 3](Evidences_Week3_NguyenDangGiaBao/README.md) ngày 20/12/2026, theo giờ UTC. Nhóm kiểm tra giao diện và đường truyền MQTT ở hai lượt riêng.
 
 ### 19.1. Chuẩn bị
 
@@ -304,6 +304,8 @@ date -u
 ```
 
 Kiểm tra Account ID với hằng `ACCOUNT` trong [run.py](https://github.com/MaDaiVi/FinalProject_Cloud_Computing/blob/1718aba/backend/run.py) và điều kiện kiểm tra tài khoản trong [site.py](https://github.com/MaDaiVi/FinalProject_Cloud_Computing/blob/1718aba/backend/site.py). Nếu dùng Learner Lab khác, thay ID, tên bucket nền và tag Owner trong bản sao theo tài khoản của mình. Giữ nguyên kiểm tra tài khoản và dùng LabRole. Khi chụp, giữ lại Account ID, Region, thời gian và che khóa truy cập.
+
+**Đối chiếu phiên gốc.** [Đầu nhật ký CloudShell](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L1-L5) ghi tài khoản, vùng, tag Owner 24110007 và trạng thái ban đầu của bốn Shadow.
 
 ### 19.2. Kiểm thử S3 Static Website Hosting
 
@@ -328,7 +330,7 @@ Kiểm tra Account ID với hằng `ACCOUNT` trong [run.py](https://github.com/M
 
 **Đạt khi** log có `HTTP 200` cho từng tệp, trang hiển thị đủ mô hình và bảng điều khiển sau khi tải lại. Nếu trang trắng, mở Network để tìm tệp lỗi và kiểm tra đường dẫn JS, CSS trong `site/index.html`.
 
-**Ảnh cần chụp:** endpoint trong Properties, log ba tệp và cửa sổ trình duyệt có thanh địa chỉ cùng mô hình 3D. Bucket tự dọn sau khoảng 20 phút. Có thể nhấn Ctrl+C sau khi chụp xong và kiểm tra dòng `DELETED`.
+**Kết quả đã ghi nhận.** Trong [site.log](Evidences_Week3_NguyenDangGiaBao/site.log#L1-L8), dòng WEBSITE ghi địa chỉ HTTP của bucket tạm. Lúc 12:17:18, cả ba tệp `index.html`, `app.js` và `app.css` đều trả về HTTP 200. Dòng DELETED ghi nhận bucket đã được xóa lúc 12:19:48. Bộ minh chứng có log và ảnh giao diện, chưa có ảnh trang Properties. Khi chạy lại, nhấn Ctrl+C sau khi kiểm tra và đối chiếu dòng DELETED.
 
 ### 19.3. Kiểm thử triển khai lại Lambda từ backend/
 
@@ -353,18 +355,23 @@ Script đóng gói `app.py` tại gốc ZIP, tạo Lambda Python 3.12 với hand
 | Gửi PUT đặt điều hòa 40 °C | HTTP 400 vì giá trị không hợp lệ |
 | Gửi nhiệt độ 27,5 °C và độ ẩm 62% | Hai dòng `DDB VERIFIED` khớp từng thiết bị |
 
-**Ảnh cần chụp:** thư mục backend và handler, log các mã 200/403/400, hai dòng kiểm tra DynamoDB và sự kiện CloudWatch có RequestId. Tài nguyên tạm được dọn tự động nên có thể dùng log CloudShell để đối chiếu sau khi chạy. Nếu thiếu dòng `CLOUDWATCH`, ghi rõ chưa xác minh được log.
+**Kết quả đã ghi nhận.** Tìm `API READY apvy7ryv6e ClassroomW3-5648f958` trong [mqtt.log](Evidences_Week3_NguyenDangGiaBao/mqtt.log). Lúc 12:16:54, ba yêu cầu lần lượt trả về 200, 403 và 400. Lúc 12:16:59, hai dòng DDB VERIFIED ghi nhận 27,5 °C và 62%. Trong [cloudwatch.json](Evidences_Week3_NguyenDangGiaBao/cloudwatch.json), tìm RequestId `7cc496c7-566e-4773-9723-ff1bd7aac3c8` để đối chiếu lần gọi GET của điều hòa với dòng CLOUDWATCH trong mqtt.log. Cấu hình handler được đối chiếu trong mã nguồn, không có ảnh Console riêng.
 
 ### 19.4. Kiểm thử Cool, Dry, Fan và đồng bộ Device Shadow
 
-**A. Quan sát trên web S3.** Khi bảng điều khiển ghi `Demo · Dữ liệu mẫu`, thao tác theo thứ tự sau. Giữ cùng góc nhìn để dễ so sánh ảnh.
+**A. Đối chiếu từng ảnh giao diện**
 
-| Bước | Thao tác | Kết quả cần quan sát và chụp |
-|---|---|---|
-| 1 | Bật điều hòa, chọn Cool, đặt 24 °C | Trạng thái COOL, gió xanh dương, nhiệt độ 24 °C |
-| 2 | Chọn Ngắt mô phỏng, sau đó chọn Dry | Hiện Đang chờ xác nhận, mô hình vẫn giữ hiệu ứng Cool |
-| 3 | Chọn Kết nối lại | Trạng thái chuyển sang DRY, gió màu cam và chậm hơn |
-| 4 | Chọn Fan | Trạng thái FAN, gió xanh lá nhanh hơn, thanh nhiệt độ bị khóa và giá trị hiển thị dấu gạch ngang |
+Mở từng ảnh và đọc khung Air Conditioner ở bên phải. Bốn ảnh chế độ hiển thị AWS Connected. Riêng ảnh chờ dùng dữ liệu mẫu. Các ảnh được chụp ở những thời điểm khác nhau nên không thể dùng chúng để đo thời gian chuyển chế độ.
+
+| Bước | Thao tác kiểm tra | Kết quả nhìn thấy trong ảnh | Minh chứng |
+|---|---|---|---|
+| 1 | Bật điều hòa, đặt 24 °C và chọn Cool | Power được chọn, trạng thái ON, Mode là Cool | [Ảnh Cool](Evidences_Week3_NguyenDangGiaBao/cool.jpg) |
+| 2 | Trong bản Demo, ngắt mô phỏng khi đang ở Cool rồi yêu cầu Dry | Hiện Đang chờ xác nhận, các điều khiển mờ đi và Mode vẫn là Cool ở 24 °C | [Ảnh chờ](Evidences_Week3_NguyenDangGiaBao/pending.jpg) |
+| 3 | Kết nối lại và kiểm tra chế độ Dry | Ảnh Dry cho thấy ON, Dry và 24 °C. Ảnh chỉ ghi trạng thái cuối | [Ảnh Dry](Evidences_Week3_NguyenDangGiaBao/dry.jpg) |
+| 4 | Chọn Fan và kiểm tra dòng Temperature | Mode là Fan, nhiệt độ vẫn hiển thị 24 °C | [Ảnh Fan](Evidences_Week3_NguyenDangGiaBao/fan.jpg) |
+| 5 | Chọn Auto và kiểm tra lại nguồn | Điều hòa vẫn ON, Mode là Auto, nhiệt độ 24 °C | [Ảnh Auto](Evidences_Week3_NguyenDangGiaBao/auto.jpg) |
+
+Ảnh tĩnh không cho biết tốc độ gió. Có thể quan sát chuyển động khi chạy lại mô hình. Trong kịch bản Demo, lệnh đang chờ là Dry. Trong phép thử AWS bên dưới, lệnh đang chờ là Cool.
 
 **B. Đối chiếu MQTT thật trên AWS.** Mở lại log từ mục 19.3. Ảnh Demo chỉ chứng minh cách giao diện phản hồi. Phép thử này dùng MQTT qua WebSocket với IAM để xác minh riêng việc đồng bộ trên `Classroom-AC-01`.
 
@@ -376,4 +383,12 @@ grep -E 'OFFLINE PENDING|MQTT RX|MQTT CONFIRMED|TEST COMPLETE|RESTORED|DELETE RE
 2. Khi kết nối lại, thiết bị đọc shadow để lấy lệnh Cool còn chờ. Với Dry và Fan, thiết bị nhận thay đổi qua topic `$aws/things/Classroom-AC-01/shadow/name/deviceState/update/delta`.
 3. Với mỗi chế độ, đối chiếu `MQTT RX` và `MQTT CONFIRMED` cùng tên chế độ. Script chỉ xác nhận khi `reported.mode` khớp lệnh và không còn `delta`. Nếu chỉ thấy RX, chưa thể kết luận thiết bị đã áp dụng lệnh.
 
-**Ảnh cần chụp:** dòng chờ khi offline và ba cặp RX/CONFIRMED có thời gian, phiên bản shadow. Khi kết thúc, kiểm tra `TEST COMPLETE`, các dòng `RESTORED` cho thiết bị được thay đổi và `DELETE REQUEST OK`. Nếu có `RESTORE ERROR` hoặc `CLEAN ERROR`, đối chiếu với trạng thái `BASE` và kiểm tra tài nguyên tạm còn lại trước khi End Lab.
+**Kết quả trong [mqtt.log](Evidences_Week3_NguyenDangGiaBao/mqtt.log)**
+
+| Chế độ | MQTT RX | MQTT CONFIRMED | Giờ xác nhận UTC |
+|---|---:|---:|---|
+| Cool | 5 | 6 | 12:16:58 |
+| Dry | 7 | 8 | 12:16:58 |
+| Fan | 9 | 10 | 12:16:59 |
+
+Các số ở hai cột giữa là phiên bản Shadow. Auto chỉ có ảnh giao diện trong bộ minh chứng tuần 3. Log kết thúc với TEST COMPLETE, ba dòng RESTORED cho điều hòa, nhiệt độ, độ ẩm và các yêu cầu xóa API, Lambda, bảng DynamoDB cùng đối tượng S3. [site.log](Evidences_Week3_NguyenDangGiaBao/site.log) ghi việc lưu log và xóa nhóm CloudWatch lúc 12:20:02.
