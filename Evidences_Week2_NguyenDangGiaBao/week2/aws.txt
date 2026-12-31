@@ -1,0 +1,42 @@
+2026-12-18T04:19:56+00:00 ACCOUNT 923441810848 us-east-1 {'Project': 'ClassroomDigitalTwin', 'Owner': '24110007'}
+2026-12-18T04:19:56+00:00 BASE Classroom-Light-01 deviceState 1 {'desired': {'welcome': 'aws-iot'}, 'reported': {'welcome': 'aws-iot'}}
+2026-12-18T04:19:56+00:00 BASE Classroom-AC-01 deviceState 1 {'desired': {'welcome': 'aws-iot'}, 'reported': {'welcome': 'aws-iot'}}
+2026-12-18T04:19:56+00:00 BASE Classroom-Temperature-01 deviceState 1 {'desired': {'welcome': 'aws-iot'}, 'reported': {'welcome': 'aws-iot'}}
+2026-12-18T04:19:56+00:00 BASE Classroom-Humidity-01 deviceState 1 {'desired': {'welcome': 'aws-iot'}, 'reported': {'welcome': 'aws-iot'}}
+2026-12-18T04:19:57+00:00 S3 PASS classroom-twin-w1 week2/ClassroomW2-61735928/manifest.json
+2026-12-18T04:20:05+00:00 DDB ACTIVE ClassroomW2-61735928
+2026-12-18T04:20:08+00:00 API READY kwxxgeja0l ClassroomW2-61735928
+2026-12-18T04:20:17+00:00 GET Classroom-Light-01 200 signed
+2026-12-18T04:20:17+00:00 GET Classroom-Light-01 403 anonymous
+2026-12-18T04:20:17+00:00 PUT Classroom-AC-01 400 signed
+2026-12-18T04:20:17+00:00 PUT Classroom-Light-01 200 signed
+2026-12-18T04:20:17+00:00 GET Classroom-Light-01 200 signed
+2026-12-18T04:20:17+00:00 PENDING Classroom-Light-01 2 {'power': 'ON', 'brightness': 70}
+2026-12-18T04:20:17+00:00 GET Classroom-Light-01 200 signed
+2026-12-18T04:20:17+00:00 SYNC PASS Classroom-Light-01 3 368 ms {'power': 'ON', 'brightness': 70}
+2026-12-18T04:20:17+00:00 PUT Classroom-AC-01 200 signed
+2026-12-18T04:20:17+00:00 GET Classroom-AC-01 200 signed
+2026-12-18T04:20:17+00:00 PENDING Classroom-AC-01 2 {'power': 'ON', 'temperature': 24, 'mode': 'cool'}
+2026-12-18T04:20:18+00:00 GET Classroom-AC-01 200 signed
+2026-12-18T04:20:18+00:00 SYNC PASS Classroom-AC-01 3 350 ms {'power': 'ON', 'temperature': 24, 'mode': 'cool'}
+2026-12-18T04:20:18+00:00 PUT Classroom-Temperature-01 200 signed
+2026-12-18T04:20:18+00:00 GET Classroom-Temperature-01 200 signed
+2026-12-18T04:20:18+00:00 SENSOR PASS Classroom-Temperature-01 2 27.5
+2026-12-18T04:20:18+00:00 PUT Classroom-Temperature-01 200 signed
+2026-12-18T04:20:18+00:00 GET Classroom-Temperature-01 200 signed
+2026-12-18T04:20:18+00:00 SENSOR PASS Classroom-Temperature-01 3 28.5
+2026-12-18T04:20:18+00:00 PUT Classroom-Humidity-01 200 signed
+2026-12-18T04:20:18+00:00 GET Classroom-Humidity-01 200 signed
+2026-12-18T04:20:18+00:00 SENSOR PASS Classroom-Humidity-01 2 62
+2026-12-18T04:20:18+00:00 PUT Classroom-Humidity-01 200 signed
+2026-12-18T04:20:19+00:00 GET Classroom-Humidity-01 200 signed
+2026-12-18T04:20:19+00:00 SENSOR PASS Classroom-Humidity-01 3 63
+2026-12-18T04:20:19+00:00 TESTS PASSED
+2026-12-18T04:20:19+00:00 RESTORED Classroom-Light-01
+2026-12-18T04:20:19+00:00 RESTORED Classroom-AC-01
+2026-12-18T04:20:19+00:00 RESTORED Classroom-Temperature-01
+2026-12-18T04:20:19+00:00 RESTORED Classroom-Humidity-01
+2026-12-18T04:20:20+00:00 DELETE REQUEST OK API
+2026-12-18T04:20:20+00:00 DELETE REQUEST OK Lambda
+2026-12-18T04:20:20+00:00 DELETE REQUEST OK DynamoDB
+2026-12-18T04:20:20+00:00 DELETE REQUEST OK S3 object
