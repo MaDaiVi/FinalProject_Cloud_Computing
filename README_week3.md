@@ -286,6 +286,32 @@ Trong tuần 3, đã hoàn thành 3 công việc chính:
 
 Nhìn chung, các công việc trong tuần 3 đã giúp dự án hoàn thiện hơn về khả năng triển khai, quản lý mã nguồn và trải nghiệm trực quan khi sử dụng hệ thống.
 
+## 5. Kiểm thử thêm MQTT và theo dõi trên CloudWatch
+
+### Khi mất kết nối, lệnh bật điều hòa có bị mất không?
+
+Trong phiên [ngày 20/12/2026 tại us-east-1](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L1-L5), điều hòa `Classroom-AC-01` bắt đầu ở phiên bản Shadow 4. Để kiểm tra lệnh có được giữ lại hay không, em đối chiếu trạng thái lúc mất kết nối với bản tin đầu tiên sau khi kết nối lại.
+
+| Thời điểm UTC | Kết quả quan sát | Minh chứng |
+|---|---|---|
+| 12:16:58 · Đang chờ | `desired` yêu cầu bật Cool ở 24 °C. `reported` chỉ có trường `welcome`, còn `delta` vẫn giữ đủ nguồn, nhiệt độ và chế độ. | [OFFLINE PENDING](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L15) |
+| 12:16:58 · Kết nối lại | Ngay sau MQTT CONNECT, thiết bị nhận đúng lệnh Cool ở 24 °C tại phiên bản 5. Nhật ký ghi xác nhận ở phiên bản 6. | [Cool, dòng 16–19](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L16-L19) |
+| 12:16:58 · Chuyển sang Dry | Thiết bị nhận Dry ở phiên bản 7 và xác nhận ở phiên bản 8. | [Dry, dòng 20–23](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L20-L23) |
+| 12:16:59 · Chuyển sang Fan | Thiết bị nhận Fan ở phiên bản 9 và xác nhận ở phiên bản 10. | [Fan, dòng 24–27](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L24-L27) |
+
+Trong lần thử này, lệnh Cool vẫn còn sau khi kết nối lại. Có thể kiểm tra bằng cách so sánh ba giá trị `ON`, `24` và `cool` ở [dòng 15 và dòng 17](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L15-L17).
+
+### Đối chiếu một yêu cầu trên CloudWatch
+
+Em lấy RequestId `7cc496c7-566e-4773-9723-ff1bd7aac3c8` từ [dòng 32 của mqtt.log](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L32) rồi tìm trong [cloudwatch.json, dòng 35–38](Evidences_Week3_NguyenDangGiaBao/cloudwatch.json#L35-L38). Cả hai tệp đều ghi thao tác GET trên `Classroom-AC-01`. Mã này giúp xác định đúng lần đọc trạng thái điều hòa. Các lần xác nhận chế độ được ghi riêng trong bảng trên.
+
+### Kiểm tra dữ liệu và kết thúc phiên
+
+- [Nhật ký API, dòng 9–11](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L9-L11) ghi GET đèn có chữ ký trả 200, GET ẩn danh trả 403 và PUT điều hòa trả 400. Nhật ký không ghi giá trị nhiệt độ của yêu cầu bị từ chối.
+- [Hai dòng DDB VERIFIED](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L28-L31) ghi giá trị 27,5 cho cảm biến nhiệt độ và 62 cho cảm biến độ ẩm.
+- [Cuối nhật ký MQTT](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L33-L40), ba dòng RESTORED ghi nhận việc khôi phục điều hòa và hai cảm biến. Các dòng DELETE REQUEST OK xác nhận đã gửi yêu cầu xóa API, Lambda, bảng DynamoDB và tệp thử trên S3.
+- [Nhật ký website, dòng 7–8](Evidences_Week3_NguyenDangGiaBao/site.log#L7-L8) ghi bucket đã được xóa lúc 12:19:48 UTC. Đến 12:20:02 UTC, nhật ký CloudWatch đã được lưu và nhóm log đã được xóa.
+
 ## 19. Quy trình kiểm thử tuần 3
 
 [Toàn bộ ảnh và nhật ký tuần 3](Evidences_Week3_NguyenDangGiaBao/README.md) được sắp theo các bước dưới đây. Thời gian trong log tính theo UTC.
