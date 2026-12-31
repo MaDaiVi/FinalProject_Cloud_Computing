@@ -1,12 +1,12 @@
 # Minh chứng tuần 3 · Nguyễn Đặng Gia Bảo · 24110007
 
-[Quay lại mục 19](../README_week3.md#19-quy-trình-kiểm-thử-tuần-3)
+[Quay lại mục 6](../README_week3.md#19-quy-trình-kiểm-thử-tuần-3)
 
-## 19.1. Xác định phiên kiểm thử
+## 6.1. Xác định phiên kiểm thử
 
 Mở [mqtt.log, dòng 1–5](mqtt.log#L1-L5) và kiểm tra dòng ACCOUNT. Phiên ngày 20/12/2026 chạy tại `us-east-1`, với tag Owner `24110007`. Bốn dòng BASE ghi trạng thái ban đầu của đèn, điều hòa, cảm biến nhiệt độ và độ ẩm. Cả bốn Shadow đều có tên `deviceState`, phiên bản 4.
 
-## 19.2. Kiểm tra S3 Static Website Hosting
+## 6.2. Kiểm tra S3 Static Website Hosting
 
 | Bước đối chiếu | Kết quả ghi nhận | Minh chứng |
 |---|---|---|
@@ -14,7 +14,7 @@ Mở [mqtt.log, dòng 1–5](mqtt.log#L1-L5) và kiểm tra dòng ACCOUNT. Phiê
 | Kiểm tra từng tệp của trang | Lúc 12:17:18, cả `index.html`, `app.js` và `app.css` đều trả về HTTP 200 | [site.log, dòng 3–5](site.log#L3-L5) |
 | Đối chiếu tên bucket sau khi thử | Dòng DELETED lúc 12:19:48 ghi đúng tên bucket trên | [site.log, dòng 7](site.log#L7) |
 
-## 19.3. Đối chiếu API, Lambda và DynamoDB
+## 6.3. Đối chiếu API, Lambda và DynamoDB
 
 | Bước đối chiếu | Kết quả ghi nhận | Minh chứng |
 |---|---|---|
@@ -25,7 +25,7 @@ Mở [mqtt.log, dòng 1–5](mqtt.log#L1-L5) và kiểm tra dòng ACCOUNT. Phiê
 
 Để kiểm tra Lambda, tìm RequestId `7cc496c7-566e-4773-9723-ff1bd7aac3c8` ở [dòng 32 của mqtt.log](mqtt.log#L32). Cùng mã này xuất hiện trong [cloudwatch.json, dòng 35–38](cloudwatch.json#L35-L38), gồm START, GET của `Classroom-AC-01`, END và REPORT. Hai tệp cùng ghi nhận một lần đọc trạng thái điều hòa.
 
-## 19.4. Kiểm tra giao diện và đồng bộ Device Shadow
+## 6.4. Kiểm tra giao diện và đồng bộ Device Shadow
 
 **A. Đọc trạng thái trong từng ảnh**
 
