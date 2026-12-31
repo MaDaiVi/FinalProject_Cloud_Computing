@@ -409,110 +409,64 @@ Em khôi phục ba shadow đã thay đổi và gửi yêu cầu xóa API, Lambda
 
 ## 19. Quy trình kiểm thử tuần 3
 
-Các bước dưới đây dùng để chạy lại bài kiểm thử. Phần kết quả dẫn đến [minh chứng tuần 3](Evidences_Week3_NguyenDangGiaBao/README.md) ngày 20/12/2026, theo giờ UTC. Nhóm kiểm tra giao diện và đường truyền MQTT ở hai lượt riêng.
+[Toàn bộ ảnh và nhật ký tuần 3](Evidences_Week3_NguyenDangGiaBao/README.md) được sắp theo các bước dưới đây. Thời gian trong log tính theo UTC.
 
-### 19.1. Chuẩn bị
+### 19.1. Xác định phiên kiểm thử
 
-Dùng AWS CloudShell tại `us-east-1`. Mã tuần 3 nằm ở [phiên bản 1718aba](https://github.com/MaDaiVi/FinalProject_Cloud_Computing/tree/1718aba84ca308a5d8770f96ef634e59bb4ceab2). Chạy trong thư mục mới để giữ nguyên bản làm việc hiện tại.
+Mở [mqtt.log, dòng 1–5](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L1-L5) và kiểm tra dòng ACCOUNT. Phiên ngày 20/12/2026 chạy tại `us-east-1`, với tag Owner `24110007`. Bốn dòng BASE ghi trạng thái ban đầu của đèn, điều hòa, cảm biến nhiệt độ và độ ẩm. Cả bốn Shadow đều có tên `deviceState`, phiên bản 4.
 
-```bash
-git clone -b NguyenDangGiaBao_24110007 https://github.com/MaDaiVi/FinalProject_Cloud_Computing.git twin-test-w3
-cd twin-test-w3
-git switch --detach 1718aba84ca308a5d8770f96ef634e59bb4ceab2
-export AWS_DEFAULT_REGION=us-east-1
-aws sts get-caller-identity --query Account --output text
-date -u
-```
+### 19.2. Kiểm tra S3 Static Website Hosting
 
-Kiểm tra Account ID với hằng `ACCOUNT` trong [run.py](https://github.com/MaDaiVi/FinalProject_Cloud_Computing/blob/1718aba/backend/run.py) và điều kiện kiểm tra tài khoản trong [site.py](https://github.com/MaDaiVi/FinalProject_Cloud_Computing/blob/1718aba/backend/site.py). Nếu dùng Learner Lab khác, thay ID, tên bucket nền và tag Owner trong bản sao theo tài khoản của mình. Giữ nguyên kiểm tra tài khoản và dùng LabRole. Khi chụp, giữ lại Account ID, Region, thời gian và che khóa truy cập.
+| Bước đối chiếu | Kết quả ghi nhận | Minh chứng |
+|---|---|---|
+| Tìm dòng WEBSITE để xác định địa chỉ được kiểm tra | Bucket `classroom-demo-d3690992fb27` có địa chỉ website HTTP tại us-east-1 | [site.log, dòng 1–2](Evidences_Week3_NguyenDangGiaBao/site.log#L1-L2) |
+| Kiểm tra từng tệp của trang | Lúc 12:17:18, cả `index.html`, `app.js` và `app.css` đều trả về HTTP 200 | [site.log, dòng 3–5](Evidences_Week3_NguyenDangGiaBao/site.log#L3-L5) |
+| Đối chiếu tên bucket sau khi thử | Dòng DELETED lúc 12:19:48 ghi đúng tên bucket trên | [site.log, dòng 7](Evidences_Week3_NguyenDangGiaBao/site.log#L7) |
 
-**Đối chiếu phiên gốc.** [Đầu nhật ký CloudShell](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L1-L5) ghi tài khoản, vùng, tag Owner 24110007 và trạng thái ban đầu của bốn Shadow.
+### 19.3. Đối chiếu API, Lambda và DynamoDB
 
-### 19.2. Kiểm thử S3 Static Website Hosting
+| Bước đối chiếu | Kết quả ghi nhận | Minh chứng |
+|---|---|---|
+| Xác định phiên và API | DDB ACTIVE ghi `ClassroomW3-5648f958`. API READY ghi cùng tên phiên và mã API `apvy7ryv6e` | [mqtt.log, dòng 7–8](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L7-L8) |
+| So sánh hai lần đọc cùng một đèn | GET có chữ ký trả về 200, GET ẩn danh trả về 403 | [mqtt.log, dòng 9–10](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L9-L10) |
+| So sánh hai yêu cầu PUT điều hòa | Lần đầu trả về 400, lần tiếp theo trả về 200. Log không ghi nội dung yêu cầu bị từ chối | [mqtt.log, dòng 11–13](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L11-L13) |
+| Kiểm tra dữ liệu sau khi ghi | Hai dòng DDB VERIFIED ghi giá trị nhiệt độ 27,5 và độ ẩm 62 | [mqtt.log, dòng 28–31](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L28-L31) |
 
-**Mục tiêu.** Mở lớp học 3D bằng URL website của S3 trên một trình duyệt không đăng nhập AWS.
+Để kiểm tra Lambda, tìm RequestId `7cc496c7-566e-4773-9723-ff1bd7aac3c8` ở [dòng 32 của mqtt.log](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L32). Cùng mã này xuất hiện trong [cloudwatch.json, dòng 35–38](Evidences_Week3_NguyenDangGiaBao/cloudwatch.json#L35-L38), gồm START, GET của `Classroom-AC-01`, END và REPORT. Hai tệp cùng ghi nhận một lần đọc trạng thái điều hòa.
 
-1. Từ thư mục `twin-test-w3`, đóng gói giao diện. Script S3 cần đúng ba tên tệp dưới đây. Dùng Node.js 22.12 trở lên và npm.
+### 19.4. Kiểm tra giao diện và đồng bộ Device Shadow
 
-```bash
-(
-  set -e
-  cd frontend
-  npm ci
-  npx --yes esbuild@0.25.12 src/main.js --bundle --format=esm --outfile=../site/app.js
-  sed -e 's|/src/main.js|./app.js|' -e 's|</head>|<link rel="stylesheet" href="./app.css"></head>|' index.html > ../site/index.html
-  ls -lh ../site/{index.html,app.js,app.css}
-)
-```
+**A. Đọc trạng thái trong từng ảnh**
 
-2. Khi cả ba tệp đã tạo thành công và được phép công khai giao diện, chạy `python3 backend/site.py`. Script tạo bucket tạm, đặt trang mặc định là `index.html` và cho phép đọc ba tệp trên. Không đưa khóa AWS hay chứng chỉ vào giao diện. Nếu lab chặn public policy, ghi lại lỗi và giữ nguyên bảo mật cấp tài khoản.
-3. Giữ terminal mở. Sao chép URL ở dòng `WEBSITE` sang cửa sổ ẩn danh. Đối chiếu với **S3 → bucket vừa tạo → Properties → Static website hosting → Bucket website endpoint**. Dùng đúng địa chỉ HTTP do S3 cấp. Mở riêng URL object HTTPS chưa đủ để xác nhận chức năng website.
-4. Tải lại trang, xoay góc nhìn và kiểm tra bảng điều khiển. Chạy phần giao diện ở mục 19.4 ngay trong phiên này trước khi dọn bucket.
+Mở từng ảnh và đối chiếu ba trường Power, Temperature và Mode trong khung Air Conditioner. Số thứ tự dùng để tra ảnh, không thể hiện thời điểm chụp.
 
-**Đạt khi** log có `HTTP 200` cho từng tệp, trang hiển thị đủ mô hình và bảng điều khiển sau khi tải lại. Nếu trang trắng, mở Network để tìm tệp lỗi và kiểm tra đường dẫn JS, CSS trong `site/index.html`.
+| Ảnh | Kết quả quan sát | Minh chứng |
+|---|---|---|
+| 1. Cool | Điều hòa ON, nhiệt độ 24 °C, Mode là Cool | [cool.jpg](Evidences_Week3_NguyenDangGiaBao/cool.jpg) |
+| 2. Chờ xác nhận | Bản Demo hiển thị Đang chờ xác nhận. Các điều khiển mờ đi, Mode vẫn là Cool ở 24 °C | [pending.jpg](Evidences_Week3_NguyenDangGiaBao/pending.jpg) |
+| 3. Dry | Điều hòa ON, nhiệt độ 24 °C, Mode là Dry | [dry.jpg](Evidences_Week3_NguyenDangGiaBao/dry.jpg) |
+| 4. Fan | Điều hòa ON, Mode là Fan. Dòng Temperature vẫn hiển thị 24 °C | [fan.jpg](Evidences_Week3_NguyenDangGiaBao/fan.jpg) |
+| 5. Auto | Điều hòa ON, nhiệt độ 24 °C, Mode là Auto | [auto.jpg](Evidences_Week3_NguyenDangGiaBao/auto.jpg) |
 
-**Kết quả đã ghi nhận.** Trong [site.log](Evidences_Week3_NguyenDangGiaBao/site.log#L1-L8), dòng WEBSITE ghi địa chỉ HTTP của bucket tạm. Lúc 12:17:18, cả ba tệp `index.html`, `app.js` và `app.css` đều trả về HTTP 200. Dòng DELETED ghi nhận bucket đã được xóa lúc 12:19:48. Bộ minh chứng có log và ảnh giao diện, chưa có ảnh trang Properties. Khi chạy lại, nhấn Ctrl+C sau khi kiểm tra và đối chiếu dòng DELETED.
+**B. Đọc lệnh và xác nhận trong nhật ký MQTT**
 
-### 19.3. Kiểm thử triển khai lại Lambda từ backend/
+Tại [dòng 15–16](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L15-L16), OFFLINE PENDING cho thấy `desired` yêu cầu bật Cool ở 24 °C. Lúc này `reported` chỉ có trường `welcome`, còn `delta` vẫn chứa lệnh. Dòng tiếp theo ghi MQTT CONNECT.
 
-**Mục tiêu.** Xác nhận có thể tạo và gọi Lambda từ [mã nguồn app.py](https://github.com/MaDaiVi/FinalProject_Cloud_Computing/blob/1718aba/backend/app.py). Đây là hàm kiểm thử tạm, không ghi đè hai hàm đã triển khai từ Console ở tuần trước.
+Với từng chế độ, tìm dòng MQTT RX rồi kiểm tra dòng MQTT CONFIRMED cùng tên. Hai cột số dưới đây là phiên bản Shadow.
 
-1. Kiểm tra bucket nền `classroom-twin-w1` và hai tag `Project`, `Owner` khớp với `TAGS` trong script. Trong IoT Core, kiểm tra bốn Thing `Classroom-Light-01`, `Classroom-AC-01`, `Classroom-Temperature-01`, `Classroom-Humidity-01` đều có named shadow `deviceState`.
-2. Dừng simulator đang chạy. Chỉ thực hiện trên bộ shadow thử có trạng thái mặc định, mỗi phần chỉ chứa khóa `welcome` hoặc rỗng. Nếu gặp `non-demo state: stop`, dừng và kiểm tra dữ liệu hiện có, không xóa trạng thái để ép chạy.
-3. Chạy trong thư mục gốc của bản tuần 3. Nếu terminal đầu đang chạy website, mở tab CloudShell thứ hai và vào lại `twin-test-w3`.
+| Chế độ | MQTT RX | MQTT CONFIRMED | Giờ xác nhận | Minh chứng |
+|---|---:|---:|---|---|
+| Cool | 5 | 6 | 12:16:58 | [Dòng 17–19](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L17-L19) |
+| Dry | 7 | 8 | 12:16:58 | [Dòng 20–23](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L20-L23) |
+| Fan | 9 | 10 | 12:16:59 | [Dòng 24–27](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L24-L27) |
 
-```bash
-set -o pipefail
-python3 -m pip install --target deps awsiotsdk
-PYTHONPATH=deps python3 -u backend/run.py 2>&1 | tee week3-test.log
-```
+[Ảnh Auto](Evidences_Week3_NguyenDangGiaBao/auto.jpg) cho thấy trạng thái trên giao diện. [Nhật ký MQTT tuần 3](Evidences_Week3_NguyenDangGiaBao/mqtt.log) chỉ có xác nhận cho Cool, Dry và Fan.
 
-Script đóng gói `app.py` tại gốc ZIP, tạo Lambda Python 3.12 với handler `app.handler`, dùng LabRole và nối API Gateway có xác thực IAM. Theo dõi tên `ClassroomW3-…` và dòng `API READY` để đối chiếu đúng phiên. Các phép thử MQTT ở mục 19.4 chạy tự động trong cùng lệnh.
+**C. Kiểm tra cuối phiên**
 
-| Thao tác do script thực hiện | Kết quả mong đợi |
-|---|---|
-| Đọc trạng thái đèn bằng GET ký SigV4 | HTTP 200 |
-| Gọi lại GET không ký | HTTP 403 vì API yêu cầu IAM |
-| Gửi PUT đặt điều hòa 40 °C | HTTP 400 vì giá trị không hợp lệ |
-| Gửi nhiệt độ 27,5 °C và độ ẩm 62% | Hai dòng `DDB VERIFIED` khớp từng thiết bị |
-
-**Kết quả đã ghi nhận.** Tìm `API READY apvy7ryv6e ClassroomW3-5648f958` trong [mqtt.log](Evidences_Week3_NguyenDangGiaBao/mqtt.log). Lúc 12:16:54, ba yêu cầu lần lượt trả về 200, 403 và 400. Lúc 12:16:59, hai dòng DDB VERIFIED ghi nhận 27,5 °C và 62%. Trong [cloudwatch.json](Evidences_Week3_NguyenDangGiaBao/cloudwatch.json), tìm RequestId `7cc496c7-566e-4773-9723-ff1bd7aac3c8` để đối chiếu lần gọi GET của điều hòa với dòng CLOUDWATCH trong mqtt.log. Cấu hình handler được đối chiếu trong mã nguồn, không có ảnh Console riêng.
-
-### 19.4. Kiểm thử Cool, Dry, Fan và đồng bộ Device Shadow
-
-**A. Đối chiếu từng ảnh giao diện**
-
-Mở từng ảnh và đọc khung Air Conditioner ở bên phải. Bốn ảnh chế độ hiển thị AWS Connected. Riêng ảnh chờ dùng dữ liệu mẫu. Các ảnh được chụp ở những thời điểm khác nhau nên không thể dùng chúng để đo thời gian chuyển chế độ.
-
-| Bước | Thao tác kiểm tra | Kết quả nhìn thấy trong ảnh | Minh chứng |
-|---|---|---|---|
-| 1 | Bật điều hòa, đặt 24 °C và chọn Cool | Power được chọn, trạng thái ON, Mode là Cool | [Ảnh Cool](Evidences_Week3_NguyenDangGiaBao/cool.jpg) |
-| 2 | Trong bản Demo, ngắt mô phỏng khi đang ở Cool rồi yêu cầu Dry | Hiện Đang chờ xác nhận, các điều khiển mờ đi và Mode vẫn là Cool ở 24 °C | [Ảnh chờ](Evidences_Week3_NguyenDangGiaBao/pending.jpg) |
-| 3 | Kết nối lại và kiểm tra chế độ Dry | Ảnh Dry cho thấy ON, Dry và 24 °C. Ảnh chỉ ghi trạng thái cuối | [Ảnh Dry](Evidences_Week3_NguyenDangGiaBao/dry.jpg) |
-| 4 | Chọn Fan và kiểm tra dòng Temperature | Mode là Fan, nhiệt độ vẫn hiển thị 24 °C | [Ảnh Fan](Evidences_Week3_NguyenDangGiaBao/fan.jpg) |
-| 5 | Chọn Auto và kiểm tra lại nguồn | Điều hòa vẫn ON, Mode là Auto, nhiệt độ 24 °C | [Ảnh Auto](Evidences_Week3_NguyenDangGiaBao/auto.jpg) |
-
-Ảnh tĩnh không cho biết tốc độ gió. Có thể quan sát chuyển động khi chạy lại mô hình. Trong kịch bản Demo, lệnh đang chờ là Dry. Trong phép thử AWS bên dưới, lệnh đang chờ là Cool.
-
-**B. Đối chiếu MQTT thật trên AWS.** Mở lại log từ mục 19.3. Ảnh Demo chỉ chứng minh cách giao diện phản hồi. Phép thử này dùng MQTT qua WebSocket với IAM để xác minh riêng việc đồng bộ trên `Classroom-AC-01`.
-
-```bash
-grep -E 'OFFLINE PENDING|MQTT RX|MQTT CONFIRMED|TEST COMPLETE|RESTORED|DELETE REQUEST OK|ERROR' week3-test.log
-```
-
-1. Khi thiết bị ngắt MQTT, script gửi lệnh bật Cool ở 24 °C. Sau 3 giây, kiểm tra `OFFLINE PENDING`. Lệnh mới nằm trong `desired`, `reported` chưa có mode mới và `delta` còn chứa phần chênh lệch.
-2. Khi kết nối lại, thiết bị đọc shadow để lấy lệnh Cool còn chờ. Với Dry và Fan, thiết bị nhận thay đổi qua topic `$aws/things/Classroom-AC-01/shadow/name/deviceState/update/delta`.
-3. Với mỗi chế độ, đối chiếu `MQTT RX` và `MQTT CONFIRMED` cùng tên chế độ. Script chỉ xác nhận khi `reported.mode` khớp lệnh và không còn `delta`. Nếu chỉ thấy RX, chưa thể kết luận thiết bị đã áp dụng lệnh.
-
-**Kết quả trong [mqtt.log](Evidences_Week3_NguyenDangGiaBao/mqtt.log)**
-
-| Chế độ | MQTT RX | MQTT CONFIRMED | Giờ xác nhận UTC |
-|---|---:|---:|---|
-| Cool | 5 | 6 | 12:16:58 |
-| Dry | 7 | 8 | 12:16:58 |
-| Fan | 9 | 10 | 12:16:59 |
-
-Các số ở hai cột giữa là phiên bản Shadow. Auto chỉ có ảnh giao diện trong bộ minh chứng tuần 3. Log kết thúc với TEST COMPLETE, ba dòng RESTORED cho điều hòa, nhiệt độ, độ ẩm và các yêu cầu xóa API, Lambda, bảng DynamoDB cùng đối tượng S3. [site.log](Evidences_Week3_NguyenDangGiaBao/site.log) ghi việc lưu log và xóa nhóm CloudWatch lúc 12:20:02.
+- [Dòng 33–36](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L33-L36) ghi TEST COMPLETE và RESTORED cho điều hòa cùng hai cảm biến.
+- [Dòng 37–40](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L37-L40) ghi nhận yêu cầu xóa API, Lambda, bảng DynamoDB và đối tượng S3. Các dòng này chỉ xác nhận yêu cầu xóa đã được tiếp nhận.
+- [Dòng 8 của site.log](Evidences_Week3_NguyenDangGiaBao/site.log#L8) ghi việc lưu nhật ký và xóa nhóm log CloudWatch lúc 12:20:02.
 
 ## TỔNG KẾT TUẦN 3
 
