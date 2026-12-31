@@ -1,0 +1,59 @@
+2026-12-31T04:14:52+00:00 ACCOUNT 923441810848 us-east-1 {'Project': 'ClassroomDigitalTwin', 'Owner': '24110007'}
+2026-12-31T04:14:52+00:00 BASE Classroom-Light-01 deviceState 4 {'desired': {'welcome': 'aws-iot'}, 'reported': {'welcome': 'aws-iot'}}
+2026-12-31T04:14:52+00:00 BASE Classroom-AC-01 deviceState 11 {'desired': {'welcome': 'aws-iot'}, 'reported': {'welcome': 'aws-iot'}}
+2026-12-31T04:14:52+00:00 BASE Classroom-Temperature-01 deviceState 6 {'desired': {'welcome': 'aws-iot'}, 'reported': {'welcome': 'aws-iot'}}
+2026-12-31T04:14:52+00:00 BASE Classroom-Humidity-01 deviceState 6 {'desired': {'welcome': 'aws-iot'}, 'reported': {'welcome': 'aws-iot'}}
+2026-12-31T04:14:52+00:00 S3 PASS classroom-twin-w1 week4/ClassroomW4-82d8cb29/manifest.json
+2026-12-31T04:15:01+00:00 DDB ACTIVE ClassroomW4-82d8cb29
+2026-12-31T04:15:06+00:00 API READY pdkq4j8y10 ClassroomW4-82d8cb29
+2026-12-31T04:15:15+00:00 GET Classroom-Light-01 200 signed
+2026-12-31T04:15:15+00:00 GET Classroom-Unknown-01 404 signed
+2026-12-31T04:15:15+00:00 GET Classroom-Light-01 403 anonymous
+2026-12-31T04:15:15+00:00 PUT Classroom-AC-01 400 signed
+2026-12-31T04:15:15+00:00 MQTT CONNECT ClassroomW4-82d8cb29
+2026-12-31T04:15:16+00:00 PUT Classroom-AC-01 200 signed
+2026-12-31T04:15:19+00:00 GET Classroom-AC-01 200 signed
+2026-12-31T04:15:19+00:00 OFFLINE PENDING {'desired': {'welcome': 'aws-iot', 'power': 'ON', 'temperature': 24, 'mode': 'cool'}, 'reported': {'welcome': 'aws-iot'}, 'delta': {'power': 'ON', 'temperature': 24, 'mode': 'cool'}}
+2026-12-31T04:15:19+00:00 MQTT CONNECT ClassroomW4-82d8cb29
+2026-12-31T04:15:19+00:00 MQTT RX cool 12 {'power': 'ON', 'temperature': 24, 'mode': 'cool'}
+2026-12-31T04:15:19+00:00 GET Classroom-AC-01 200 signed
+2026-12-31T04:15:19+00:00 MQTT CONFIRMED cool 13 ms 238
+2026-12-31T04:15:19+00:00 PUT Classroom-AC-01 200 signed
+2026-12-31T04:15:19+00:00 MQTT RX dry 14 {'mode': 'dry'}
+2026-12-31T04:15:19+00:00 GET Classroom-AC-01 200 signed
+2026-12-31T04:15:19+00:00 MQTT CONFIRMED dry 15 ms 417
+2026-12-31T04:15:20+00:00 PUT Classroom-AC-01 200 signed
+2026-12-31T04:15:20+00:00 MQTT RX fan 16 {'mode': 'fan'}
+2026-12-31T04:15:20+00:00 GET Classroom-AC-01 200 signed
+2026-12-31T04:15:20+00:00 MQTT CONFIRMED fan 17 ms 365
+2026-12-31T04:15:20+00:00 PUT Classroom-AC-01 200 signed
+2026-12-31T04:15:20+00:00 MQTT RX auto 18 {'mode': 'auto'}
+2026-12-31T04:15:20+00:00 GET Classroom-AC-01 200 signed
+2026-12-31T04:15:20+00:00 MQTT CONFIRMED auto 19 ms 451
+2026-12-31T04:15:20+00:00 PUT Classroom-AC-01 200 signed
+2026-12-31T04:15:21+00:00 MQTT RX off 20 {'power': 'OFF'}
+2026-12-31T04:15:21+00:00 GET Classroom-AC-01 200 signed
+2026-12-31T04:15:21+00:00 MQTT CONFIRMED off 21 ms 314
+2026-12-31T04:15:21+00:00 PUT Classroom-Light-01 200 signed
+2026-12-31T04:15:21+00:00 GET Classroom-Light-01 200 signed
+2026-12-31T04:15:21+00:00 GET Classroom-Light-01 200 signed
+2026-12-31T04:15:21+00:00 LIGHT CONFIRMED ON 70
+2026-12-31T04:15:21+00:00 PUT Classroom-Light-01 200 signed
+2026-12-31T04:15:21+00:00 GET Classroom-Light-01 200 signed
+2026-12-31T04:15:21+00:00 GET Classroom-Light-01 200 signed
+2026-12-31T04:15:21+00:00 LIGHT CONFIRMED OFF 0
+2026-12-31T04:15:21+00:00 PUT Classroom-Temperature-01 200 signed
+2026-12-31T04:15:21+00:00 DDB VERIFIED Classroom-Temperature-01 27.5
+2026-12-31T04:15:21+00:00 PUT Classroom-Humidity-01 200 signed
+2026-12-31T04:15:21+00:00 DDB VERIFIED Classroom-Humidity-01 62
+2026-12-31T04:15:22+00:00 CLOUDWATCH ClassroomW4-82d8cb29 0176e7db-f4b8-4878-9509-285dd72e208c Classroom-AC-01 PUT
+2026-12-31T04:15:22+00:00 TEST COMPLETE
+2026-12-31T04:15:22+00:00 RESTORED Classroom-AC-01
+2026-12-31T04:15:22+00:00 RESTORED Classroom-Light-01
+2026-12-31T04:15:22+00:00 RESTORED Classroom-Temperature-01
+2026-12-31T04:15:22+00:00 RESTORED Classroom-Humidity-01
+2026-12-31T04:15:23+00:00 DELETE REQUEST OK API
+2026-12-31T04:15:23+00:00 DELETE REQUEST OK Lambda
+2026-12-31T04:15:24+00:00 DELETE REQUEST OK CloudWatch log group
+2026-12-31T04:15:24+00:00 DELETE REQUEST OK DynamoDB
+2026-12-31T04:15:24+00:00 DELETE REQUEST OK S3 object
