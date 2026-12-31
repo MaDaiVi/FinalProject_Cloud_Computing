@@ -1,0 +1,16 @@
+Thu Dec 31 07:33:22 AM UTC 2026
+us-east-1
+"923441810848"
+Session: ClassroomE2E-bb5af6e3 | Bucket: classroom-e2e-bb5af6e3
+Remaining resources by name (expected [])
+Lambda
+[]
+API
+[]
+DynamoDB
+[]
+Logs
+[]
+S3
+[]
+d19352cc9b96b01b5c3fee978721d8b285e8e5154fbf19e2fa88ae933c1509b2  e2e-tc20.log
