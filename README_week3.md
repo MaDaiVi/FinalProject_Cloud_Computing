@@ -407,15 +407,15 @@ Em khôi phục ba shadow đã thay đổi và gửi yêu cầu xóa API, Lambda
 
 [b6fe6e1](https://github.com/MaDaiVi/FinalProject_Cloud_Computing/commit/b6fe6e13281e99b83d8022496dc26a6b46d4e1e4) — Bốn ảnh giao diện và ba tệp log gốc.
 
-## 19. Quy trình kiểm thử tuần 3
+## 6. Quy trình kiểm thử tuần 3
 
 [Toàn bộ ảnh và nhật ký tuần 3](Evidences_Week3_NguyenDangGiaBao/README.md) được sắp theo các bước dưới đây. Thời gian trong log tính theo UTC.
 
-### 19.1. Xác định phiên kiểm thử
+### 6.1. Xác định phiên kiểm thử
 
 Mở [mqtt.log, dòng 1–5](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L1-L5) và kiểm tra dòng ACCOUNT. Phiên ngày 20/12/2026 chạy tại `us-east-1`, với tag Owner `24110007`. Bốn dòng BASE ghi trạng thái ban đầu của đèn, điều hòa, cảm biến nhiệt độ và độ ẩm. Cả bốn Shadow đều có tên `deviceState`, phiên bản 4.
 
-### 19.2. Kiểm tra S3 Static Website Hosting
+### 6.2. Kiểm tra S3 Static Website Hosting
 
 | Bước đối chiếu | Kết quả ghi nhận | Minh chứng |
 |---|---|---|
@@ -423,7 +423,7 @@ Mở [mqtt.log, dòng 1–5](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L1-L5) v�
 | Kiểm tra từng tệp của trang | Lúc 12:17:18, cả `index.html`, `app.js` và `app.css` đều trả về HTTP 200 | [site.log, dòng 3–5](Evidences_Week3_NguyenDangGiaBao/site.log#L3-L5) |
 | Đối chiếu tên bucket sau khi thử | Dòng DELETED lúc 12:19:48 ghi đúng tên bucket trên | [site.log, dòng 7](Evidences_Week3_NguyenDangGiaBao/site.log#L7) |
 
-### 19.3. Đối chiếu API, Lambda và DynamoDB
+### 6.3. Đối chiếu API, Lambda và DynamoDB
 
 | Bước đối chiếu | Kết quả ghi nhận | Minh chứng |
 |---|---|---|
