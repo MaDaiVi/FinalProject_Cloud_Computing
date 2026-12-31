@@ -864,11 +864,11 @@ Classroom-Digital-Twin/
 ├── README_week3.md
 └── README_week4.md
 
-<img width="301" height="751" alt="image" src="https://github.com/user-attachments/assets/7223714a-77b4-47f5-91c2-8386b6ba4fbe" />
+ <img width="301" height="751" alt="Classroom Digital Twin - Screenshot 1" src="https://github.com/user-attachments/assets/7223714a-77b4-47f5-91c2-8386b6ba4fbe" />
 
-<img width="312" height="820" alt="image" src="https://github.com/user-attachments/assets/ef4de96d-b96c-4ad0-8074-88dd753f2932" />
+<img width="312" height="820" alt="Classroom Digital Twin - Screenshot 2" src="https://github.com/user-attachments/assets/ef4de96d-b96c-4ad0-8074-88dd753f2932" />
 
-
+---
 
 ## 17. Hạn chế và hướng phát triển
 
