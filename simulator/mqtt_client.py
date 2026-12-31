@@ -1,7 +1,6 @@
 
 import json
 import ssl
-import time
 
 import paho.mqtt.client as mqtt
 
@@ -24,7 +23,11 @@ class IoTShadowClient:
         self.thing_name = thing_name
         self.on_delta = on_delta
 
-        self.base_topic = f"$aws/things/{thing_name}/shadow/name/{SHADOW_NAME}"
+        self.base_topic = (
+            f"$aws/things/{thing_name}/shadow/name/{SHADOW_NAME}"
+        )
+
+        self._last_version = -1
 
         self.client = mqtt.Client(
             callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
@@ -41,30 +44,48 @@ class IoTShadowClient:
         )
 
         self.client.on_connect = self._on_connect
+        self.client.on_subscribe = self._on_subscribe
         self.client.on_message = self._on_message
         self.client.on_disconnect = self._on_disconnect
 
     def _on_connect(self, client, userdata, flags, reason_code, properties):
         if reason_code.is_failure:
-            print(f"[{self.thing_name}] Kết nối thất bại: {reason_code}")
+            print(
+                f"[{self.thing_name}] Kết nối thất bại: {reason_code}"
+            )
             return
 
         print(f"[{self.thing_name}] Đã kết nối AWS IoT Core!")
 
+        self._last_version = -1
+
         topics = [
-            f"{self.base_topic}/update/delta",
-            f"{self.base_topic}/update/accepted",
-            f"{self.base_topic}/update/rejected",
-            f"{self.base_topic}/get/accepted",
-            f"{self.base_topic}/get/rejected",
+            (f"{self.base_topic}/update/delta", 1),
+            (f"{self.base_topic}/update/accepted", 1),
+            (f"{self.base_topic}/update/rejected", 1),
+            (f"{self.base_topic}/get/accepted", 1),
+            (f"{self.base_topic}/get/rejected", 1),
         ]
 
-        for topic in topics:
-            client.subscribe(topic, qos=1)
+        client.subscribe(topics)
 
-        print(f"[{self.thing_name}] Đã đăng ký nhận Shadow topics.")
+        print(
+            f"[{self.thing_name}] Đang đăng ký nhận Shadow topics..."
+        )
 
-        self._last_version = -1
+    def _on_subscribe(
+        self, client, userdata, mid, reason_code_list, properties
+    ):
+        if any(code.is_failure for code in reason_code_list):
+            print(
+                f"[{self.thing_name}] Đăng ký Shadow topics thất bại!"
+            )
+            return
+
+        print(
+            f"[{self.thing_name}] Đã đăng ký nhận Shadow topics!"
+        )
+
         self.request_shadow()
 
     def _on_message(self, client, userdata, message):
@@ -72,32 +93,47 @@ class IoTShadowClient:
             payload = json.loads(message.payload.decode("utf-8"))
 
             print(f"\n[{self.thing_name}] Nhận thông báo:")
-            print(json.dumps(payload, indent=4, ensure_ascii=False))
+            print(
+                json.dumps(payload, indent=4, ensure_ascii=False)
+            )
 
-            if message.topic.endswith('/update/delta'):
-                changes = payload.get('state', {})
-            elif message.topic.endswith('/get/accepted'):
-                changes = payload.get('state', {}).get('delta', {})
+            if message.topic.endswith("/update/delta"):
+                changes = payload.get("state", {})
+
+            elif message.topic.endswith("/get/accepted"):
+                changes = payload.get("state", {}).get("delta", {})
+
             else:
                 return
-            version = payload.get('version')
+
+            version = payload.get("version")
+
             if version is not None:
-                if version <= getattr(self, '_last_version', -1):
+                if version <= self._last_version:
                     return
+
                 self._last_version = version
+
             if changes and self.on_delta:
                 self.on_delta(changes)
 
         except (json.JSONDecodeError, UnicodeDecodeError) as error:
-            print(f"[{self.thing_name}] Lỗi đọc message: {error}")
+            print(
+                f"[{self.thing_name}] Lỗi đọc message: {error}"
+            )
 
     def _on_disconnect(
-        self, client, userdata, disconnect_flags, reason_code, properties
+        self, client, userdata, disconnect_flags,
+        reason_code, properties
     ):
-        print(f"[{self.thing_name}] Mất kết nối: {reason_code}")
+        print(
+            f"[{self.thing_name}] Mất kết nối: {reason_code}"
+        )
 
     def connect(self):
-        print(f"[{self.thing_name}] Đang kết nối AWS IoT Core...")
+        print(
+            f"[{self.thing_name}] Đang kết nối AWS IoT Core..."
+        )
 
         self.client.connect(
             AWS_IOT_ENDPOINT,
@@ -123,17 +159,28 @@ class IoTShadowClient:
         )
 
         if result.rc == mqtt.MQTT_ERR_SUCCESS:
-            print(f"[{self.thing_name}] Đã gửi trạng thái reported.")
+            print(
+                f"[{self.thing_name}] Đã gửi trạng thái reported."
+            )
         else:
-            print(f"[{self.thing_name}] Gửi trạng thái thất bại: {result.rc}")
+            print(
+                f"[{self.thing_name}] Gửi trạng thái thất bại: "
+                f"{result.rc}"
+            )
 
     def request_shadow(self):
         topic = f"{self.base_topic}/get"
 
         self.client.publish(topic, "{}", qos=1)
-        print(f"[{self.thing_name}] Đã yêu cầu trạng thái Shadow.")
+
+        print(
+            f"[{self.thing_name}] Đã yêu cầu trạng thái Shadow."
+        )
 
     def disconnect(self):
         self.client.loop_stop()
         self.client.disconnect()
-        print(f"[{self.thing_name}] Đã ngắt kết nối.")
+
+        print(
+            f"[{self.thing_name}] Đã ngắt kết nối."
+        )
