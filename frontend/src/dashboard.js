@@ -1,9 +1,16 @@
-const API_URL = window.CLASSROOM_API || '';
+
+const API_URL = window.CLASSROOM_API || 'https://4mk5aifxoj.execute-api.us-east-1.amazonaws.com';
+
 const DEVICES = {
     light: 'Classroom-Light-01',
     ac: 'Classroom-AC-01',
     temperature: 'Classroom-Temperature-01',
     humidity: 'Classroom-Humidity-01'
+};
+
+const waiting = {
+    light: null,
+    ac: null
 };
 
 export function initDashboard() {
@@ -103,91 +110,229 @@ export function initDashboard() {
 
     const $ = (id) => document.getElementById(id);
 
-    const demo=!API_URL;
-    const sample = [
-        {power:'ON',brightness:70},{power:'ON',temperature:24,mode:'cool'},
-        {temperature:27.5},{humidity:62}
-    ].map(reported=>({state:{reported,desired:{}}}));
-    const actions=document.createElement('div');
-    actions.innerHTML='<button id="photo">Lưu ảnh 3D</button>'+(demo?'<button id="offline">Ngắt mô phỏng</button>':'');
-    dashboard.prepend(actions);
-    actions.querySelectorAll('button').forEach(b=>b.style.cssText='cursor:pointer;padding:8px 12px;border:0;border-radius:5px;margin:4px;background:#d5eeff;color:#123');
-    $('photo').onclick=()=>window.saveScene();
-    let offline=false, busy=false;
-    const ids=Object.values(DEVICES);
-    const inputs=[['lightPower','brightness'],['acPower','acTemperature','acMode']];
-    const lock=(i,value)=>inputs[i].forEach(id=>$(id).disabled=value);
-    const waiting=[null,null];
-    function paint(i,{state}){
-        const r=state.reported||{};
-        const target={...state.desired,...waiting[i]};
-        const pending=Object.entries(target).some(([k,v])=>r[k]!==v);
-        if(!pending) waiting[i]=null;
-        const power=r.power;
-        lock(i,pending);
-        const status=$(i?'acStatus':'lightStatus');
-        status.textContent=pending?'Đang chờ xác nhận':(power==='ON'&&i?(r.mode||'ON').toUpperCase():power||'Chưa rõ');
-        status.style.color=pending?'#dc8713':'';
-        $(inputs[i][0]).checked=power==='ON';
-        if(i===0){
-            $('brightnessValue').textContent=(r.brightness??'--')+'%';
-            $('brightness').value=r.brightness??70;
-            window.updateClassroomLight(power,r.brightness);
-        }else{
-            $('acMode').value=r.mode??'cool';
-            $('acTemperature').value=r.temperature??24;
-            $('acTemperature').disabled=pending||r.mode==='fan';
-            $('acTemperatureValue').textContent=r.mode==='fan'?'—':(r.temperature??'--')+'°C';
-            window.updateClassroomAC(power,r.temperature,r.mode);
+    let refreshing = false;
+    let refreshAgain = false;
+    const sending = new Set();
+    const retry = document.createElement('button');
+    retry.textContent = 'Kết nối lại';
+    retry.hidden = true;
+    retry.addEventListener('click', refreshDashboard);
+    $('lastUpdate').parentElement.appendChild(retry);
+
+    async function getDevice(deviceId) {
+        const response = await fetch(
+            `${API_URL}/devices/${deviceId}`,
+            { cache: 'no-store', signal: AbortSignal.timeout(10000) }
+        );
+
+        if (!response.ok) {
+            throw new Error(`GET ${deviceId}: HTTP ${response.status}`);
+        }
+
+        return response.json();
+    }
+
+    async function updateDevice(deviceId, desired) {
+        const response = await fetch(
+            `${API_URL}/devices/${deviceId}`,
+            {
+                method: 'PUT',
+                signal: AbortSignal.timeout(10000),
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    state: { desired }
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(`PUT ${deviceId}: HTTP ${response.status}`);
+        }
+
+        return response.json();
+    }
+
+    function getState(shadow, key) {
+        return shadow?.state?.reported?.[key];
+    }
+
+    function syncStatus(type, shadow) {
+        const { reported = {}, desired = {} } = shadow?.state || {};
+        // A reload loses the local command but not the difference in the shadow.
+        const differs = values => Object.entries(values).some(
+            ([key, value]) => value !== null && key !== 'welcome' && reported[key] !== value
+        );
+        if (!sending.has(type) && waiting[type] && !differs(waiting[type])) {
+            waiting[type] = null;
+        }
+        const pending = sending.has(type) || !!waiting[type] || differs(desired);
+        setStatus(type === 'ac' ? 'acStatus' : 'lightStatus', reported.power, pending);
+        lockDevice(type, pending);
+        return reported;
+    }
+
+    function setStatus(id, power, isWaiting = false) {
+        const element = $(id);
+
+        element.textContent = isWaiting
+            ? 'Đang chờ xác nhận'
+            : (power ?? 'Chưa xác nhận');
+
+        element.classList.toggle('active', !isWaiting && power === 'ON');
+        element.classList.toggle('pending', isWaiting);
+    }
+
+    function lockDevice(type, locked) {
+        const controls = type === 'light'
+            ? ['lightPower', 'brightness']
+            : ['acPower', 'acTemperature', 'acMode'];
+
+        controls.forEach(id => {
+            $(id).disabled = locked;
+        });
+    }
+
+    function updateLight(shadow) {
+        const { power, brightness } = syncStatus('light', shadow);
+        $('lightPower').checked = power === 'ON';
+        if (brightness != null) $('brightness').value = brightness;
+        $('brightnessValue').textContent = brightness == null ? '--' : brightness + '%';
+        window.updateClassroomLight?.(power, brightness ?? 0);
+    }
+
+    function updateAC(shadow) {
+        const { power, temperature, mode } = syncStatus('ac', shadow);
+        $('acPower').checked = power === 'ON';
+        if (temperature != null) $('acTemperature').value = temperature;
+        $('acTemperatureValue').textContent = temperature == null ? '--' : temperature + '°C';
+        $('acMode').value = mode ?? '';
+        window.updateClassroomAC?.(power, temperature ?? '--', mode ?? 'unknown');
+    }
+
+    async function refreshDashboard() {
+        if (refreshing) {
+            refreshAgain = true;
+            return;
+        }
+
+        refreshing = true;
+
+        try {
+            const [light, ac, temperature, humidity] = await Promise.all([
+                getDevice(DEVICES.light),
+                getDevice(DEVICES.ac),
+                getDevice(DEVICES.temperature),
+                getDevice(DEVICES.humidity)
+            ]);
+
+            updateLight(light);
+            updateAC(ac);
+            retry.hidden = !($('acMode').disabled || $('lightPower').disabled);
+
+            const temperatureValue = getState(temperature, 'temperature');
+            const humidityValue = getState(humidity, 'humidity');
+
+            $('temperatureValue').textContent =
+                temperatureValue != null
+                    ? `${temperatureValue} °C`
+                    : '-- °C';
+
+            $('humidityValue').textContent =
+                humidityValue != null
+                    ? `${humidityValue} %`
+                    : '-- %';
+
+            $('connectionStatus').textContent = window.CLASSROOM_DEMO ? 'Demo · Dữ liệu mẫu' : 'API trực tuyến';
+            $('connectionStatus').classList.add('connected');
+
+            $('lastUpdate').textContent =
+                new Date().toLocaleTimeString('vi-VN');
+
+        } catch (error) {
+            retry.hidden = false;
+            lockDevice('light', true);
+            lockDevice('ac', true);
+            console.error('Dashboard error:', error);
+
+            $('connectionStatus').textContent = 'Connection Error';
+            $('connectionStatus').classList.remove('connected');
+
+        } finally {
+            refreshing = false;
+            if (refreshAgain) {
+                refreshAgain = false;
+                void refreshDashboard();
+            }
         }
     }
-    async function api(i,opts={}){
-        const res=await fetch(API_URL+'/devices/'+ids[i],{cache:'no-store',...opts});
-        if(!res.ok) throw Error(String(res.status));
-        return res.json();
+
+    async function sendCommand(type, deviceId, desired) {
+        if (waiting[type] || sending.has(type)) return;
+        sending.add(type);
+        lockDevice(type, true);
+        setStatus(type === 'light' ? 'lightStatus' : 'acStatus', null, true);
+        try {
+            await updateDevice(deviceId, desired);
+            waiting[type] = desired;
+        } catch (error) {
+            console.error(error);
+            alert('Không thể gửi lệnh. Đang đọc lại trạng thái thiết bị.');
+        } finally {
+            sending.delete(type);
+            await refreshDashboard();
+        }
     }
-    async function refresh(){
-        if(busy)return;
-        busy=true;
-        try{
-            const data=demo?sample:await Promise.all(ids.map((_,i)=>api(i)));
-            paint(0,data[0]);paint(1,data[1]);
-            $('temperatureValue').textContent=(data[2].state.reported?.temperature??'--')+' °C';
-            $('humidityValue').textContent=(data[3].state.reported?.humidity??'--')+' %';
-            $('connectionStatus').textContent=demo?(offline?'Demo · Mất kết nối':'Demo · Dữ liệu mẫu'):'API trực tuyến';
-        }catch{
-            $('connectionStatus').textContent='Mất kết nối API';
-            inputs.forEach((_,i)=>lock(i,true));
-        }finally{busy=false}
-    }
-    function ack(){
-        if(offline)return;
-        sample.slice(0,2).forEach(({state})=>Object.assign(state.reported,state.desired));
-        refresh();
-    }
-    if(demo)$('offline').onclick=()=>{
-        offline=!offline;
-        $('offline').textContent=offline?'Kết nối lại':'Ngắt mô phỏng';
-        ack();refresh();
-    };
-    async function send(i,desired){
-        if(busy){return}
-        busy=true;waiting[i]=desired;lock(i,true);
-        $(i?'acStatus':'lightStatus').textContent='Đang chờ xác nhận';
-        try{
-            if(demo){
-                Object.assign(sample[i].state.desired,desired);
-                setTimeout(ack,1200);
-            }else await api(i,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:{desired}})});
-        }catch(e){
-            if(/^4\d\d$/.test(e.message))waiting[i]=null;
-            $('connectionStatus').textContent='Chưa xác nhận được lệnh';
-        }finally{busy=false;refresh()}
-    }
-    inputs.forEach((row,i)=>row.forEach((id,j)=>{
-        $(id).onchange=({target:t})=>send(i,j===0?{power:t.checked?'ON':'OFF'}:
-            j===2?{mode:t.value}:{[i?'temperature':'brightness']:Number(t.value)});
-    }));
-    refresh();
-    if(!demo)setInterval(refresh,3000);
+
+    $('lightPower').addEventListener('change', event => {
+        sendCommand(
+            'light',
+            DEVICES.light,
+            { power: event.target.checked ? 'ON' : 'OFF' }
+        );
+    });
+
+    $('brightness').addEventListener('change', event => {
+        sendCommand(
+            'light',
+            DEVICES.light,
+            { brightness: Number(event.target.value) }
+        );
+    });
+
+    $('acPower').addEventListener('change', event => {
+        sendCommand(
+            'ac',
+            DEVICES.ac,
+            { power: event.target.checked ? 'ON' : 'OFF' }
+        );
+    });
+
+    $('acTemperature').addEventListener('change', event => {
+        sendCommand(
+            'ac',
+            DEVICES.ac,
+            { temperature: Number(event.target.value) }
+        );
+    });
+
+    $('acMode').addEventListener('change', event => {
+        sendCommand(
+            'ac',
+            DEVICES.ac,
+            { mode: event.target.value }
+        );
+    });
+
+    lockDevice('ac', true);
+    lockDevice('light', true);
+    refreshDashboard();
+
+    setInterval(() => {
+        if (!document.hidden) return refreshDashboard();
+    }, 3000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) return refreshDashboard();
+    });
 }
