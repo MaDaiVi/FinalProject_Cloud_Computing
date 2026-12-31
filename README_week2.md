@@ -120,11 +120,11 @@ Log ghi nhận cả bốn shadow đã khôi phục dữ liệu ban đầu, số 
 
 Tuần 3 sẽ kiểm tra luồng từ Three.js đến thiết bị mô phỏng qua MQTT, nhất là khi thiết bị mất kết nối. Giao diện cần giữ trạng thái chờ cho đến khi nhận được xác nhận. Phiên này mới kiểm tra phía AWS bằng Python qua HTTPS.
 
-### Mã nguồn và nhật ký ngày 18/12/2026
+### Mã nguồn và nhật ký ngày 18/12/2026 từ nhánh của bạn Bảo đã hợp nhất vào main với commit 7498882
+Trong Evidences_Week2_NguyenDangGiaBao/week2/ sẽ bao gồm:
++ README.md — Để hướng dẫn chạy và mã SHA-256 của log
 
-[f9e9ac2](https://github.com/MaDaiVi/FinalProject_Cloud_Computing/commit/f9e9ac211ebc6e704a5a363b78df6f9ec80ef0cd) — Hướng dẫn chạy và mã SHA-256 của log trong evidence/week2.
-
-[9fa4dc7](https://github.com/MaDaiVi/FinalProject_Cloud_Computing/commit/9fa4dc76ab978cfcebc27ef6173faeae27b11652) — Mã kiểm thử check.py và nhật ký CloudShell aws.txt.
++ aws.txt và check.py: Là mã kiểm thử check.py và nhật ký CloudShell aws.txt.
 
 ## Mô tả evidences đối với mỗi folder của từng bạn:
 Folder Evidences_Week2_MaDaiVi gồm 5 ảnh và Folder Evidences_Week2_NguyenDangGiaBao gồm 10 ảnh:
