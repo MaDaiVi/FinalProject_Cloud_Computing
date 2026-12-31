@@ -42,9 +42,15 @@ def main():
     for d,b in original.items():
         log('BASE',d,SH,b['version'],b['state'])
         check(all(set(x)<= {'welcome'} for x in b['state'].values()),'non-demo state: stop')
-    name='ClassroomW3-'+uuid.uuid4().hex[:8]
-    key='week3/'+name+'/manifest.json'
+    name='ClassroomW4-'+uuid.uuid4().hex[:8]
+    key='week4/'+name+'/manifest.json'
     clean=[]
+    def remove_logs():
+        logs=client('logs')
+        try:
+            logs.delete_log_group(logGroupName='/aws/lambda/'+name)
+        except logs.exceptions.ResourceNotFoundException:
+            pass
     touched={}
     def request(d,state=None,status=200,signed=True):
         url=api['ApiEndpoint']+'/devices/'+d
@@ -82,6 +88,7 @@ def main():
         arn=fn.create_function(FunctionName=name,Runtime='python3.12',Role='arn:aws:iam::'+account+':role/LabRole',
             Handler='app.handler',Code={'ZipFile':buf.getvalue()},Timeout=12,MemorySize=256,Tags=TAGS,
             Environment={'Variables':dict(DEVICES=','.join(DEV),ENDPOINT=endpoint,TABLE=name)})['FunctionArn']
+        clean.append(('CloudWatch log group',remove_logs))
         clean.append(('Lambda',lambda:fn.delete_function(FunctionName=name)))
         fn.get_waiter('function_active_v2').wait(FunctionName=name)
         api=ap.create_api(Name=name,ProtocolType='HTTP',Tags=TAGS)
@@ -96,6 +103,7 @@ def main():
         log('API READY',aid,name)
         time.sleep(8)
         request(DEV[0])
+        request('Classroom-Unknown-01',status=404)
         request(DEV[0],status=403,signed=False)
         request(DEV[1],dict(desired={'temperature':40}),400)
         from awsiot import mqtt_connection_builder
@@ -133,28 +141,41 @@ def main():
             current=sub('/get/accepted')
             changes=sub('/update/delta')
             conn.publish(topic=root+'/get',payload='{}',qos=qos)[0].result(10)
-            for mode in ['cool','dry','fan']:
+            for mode in ['cool','dry','fan','auto','off']:
+                start=time.monotonic()
+                target = {'power':'OFF'} if mode=='off' else {'mode':mode}
                 if mode=='cool':
                     msg=current.get(timeout=10)
                     delta=msg['state']['delta']
                 else:
-                    request(d,dict(desired=dict(mode=mode)))
+                    request(d,dict(desired=target))
                     msg=changes.get(timeout=10)
                     delta=msg['state']
-                check(delta.get('mode')==mode,'unexpected mode')
+                check(target.items() <= delta.items(),'unexpected mode')
                 log('MQTT RX',mode,msg['version'],delta)
                 payload=json.dumps(dict(state=dict(reported=delta),version=msg['version']))
                 conn.publish(topic=root+'/update',payload=payload,qos=qos)[0].result(10)
                 for _ in range(8):
                     doc=request(d)
-                    if not doc['state'].get('delta') and doc['state']['reported'].get('mode')==mode:
+                    if not doc['state'].get('delta') and target.items() <= doc['state']['reported'].items():
                         break
                     time.sleep(.3)
                 else:
                     raise RuntimeError('no confirmation')
-                log('MQTT CONFIRMED',mode,doc['version'])
+                log('MQTT CONFIRMED',mode,doc['version'],'ms',round(1000*(time.monotonic()-start)))
         finally:
             conn.disconnect().result(8)
+        lamp=DEV[0]
+        touched[lamp]=dict(desired=dict(power=None,brightness=None),reported=dict(power=None,brightness=None))
+        for power,level in [('ON',70),('OFF',0)]:
+            target=dict(power=power,brightness=level)
+            request(lamp,dict(desired=target))
+            snap=request(lamp)
+            check(target.items() <= snap['state']['delta'].items(), 'light pending')
+            update(lamp,dict(reported=target),snap['version'])
+            confirmed=request(lamp)['state']
+            check(not confirmed.get('delta') and target.items()<=confirmed['reported'].items(),'lamp mismatch')
+            log('LIGHT CONFIRMED',power,level)
         for device,field,value in [(DEV[2],'temperature',27.5),(DEV[3],'humidity',62)]:
             touched[device]=dict(reported={field:None})
             result=request(device,dict(reported={field:value}))
@@ -167,6 +188,8 @@ def main():
                 log('CLOUDWATCH',name,events[-1]['message'].strip())
                 break
             time.sleep(3)
+        else:
+            raise RuntimeError('CloudWatch event missing')
         log('TEST COMPLETE')
     finally:
         errors=[]
@@ -187,4 +210,3 @@ def main():
         check(not errors,'Check cleanup '+str(errors))
 if __name__=='__main__':
     main()
-
