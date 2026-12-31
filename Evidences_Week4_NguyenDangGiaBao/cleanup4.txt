@@ -1,0 +1,32 @@
+Thu Dec 31 04:15:51 AM UTC 2026
+us-east-1
+"923441810848"
+Remaining resources by name (expected [])
+Lambda
+[]
+API
+[]
+DynamoDB
+[]
+Logs
+[
+    "/aws/lambda/ClassroomW4-82d8cb29"
+]
+S3
+null
+dec57f4cd82a14a453ae2ef7b0feb6626402e684932c5256eea07ade7ab483b1  aws-week4.log
+Thu Dec 31 04:16:17 AM UTC 2026
+us-east-1
+"923441810848"
+Remaining resources by name (expected [])
+Lambda
+[]
+API
+[]
+DynamoDB
+[]
+Logs
+[]
+S3
+0
+dec57f4cd82a14a453ae2ef7b0feb6626402e684932c5256eea07ade7ab483b1  aws-week4.log

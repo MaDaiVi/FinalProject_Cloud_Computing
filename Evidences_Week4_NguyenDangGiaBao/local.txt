@@ -1,0 +1,20 @@
+2026-12-31T11:18:44.4464749+07:00
+PASS 4 devices + Cool
+PASS pending Dry keeps Cool, only AC locked
+PASS reload while offline
+PASS confirmed dry
+PASS confirmed fan
+PASS confirmed auto
+PASS OFF
+PASS no reported: desired cannot power either device
+PASS HTTP 503 and manual refresh
+PASS pause polling in hidden tab and refresh on return
+test_get_and_unknown_device (__main__.ShadowTest.test_get_and_unknown_device) ... ok
+test_invalid_commands_do_not_write (__main__.ShadowTest.test_invalid_commands_do_not_write) ... ok
+test_reconnect_get_delta_and_duplicate (__main__.ShadowTest.test_reconnect_get_delta_and_duplicate) ... ok
+test_sensors (__main__.ShadowTest.test_sensors) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.007s
+
+OK
