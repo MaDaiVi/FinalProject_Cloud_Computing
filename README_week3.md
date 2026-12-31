@@ -382,22 +382,29 @@ Em mở giao diện Classroom Digital Twin trên S3, kiểm tra dòng **AWS Conn
 
 ## 5. Kiểm thử thêm MQTT và theo dõi trên CloudWatch
 
-### Luồng kiểm thử trên AWS Learner Lab
+### Khi mất kết nối, lệnh bật điều hòa có bị mất không?
 
-Em tách hàm Lambda đã dùng ở tuần 2 thành backend/app.py. Khi chạy, backend/run.py đóng gói chính tệp này, tạo Lambda dùng LabRole và HTTP API yêu cầu chữ ký IAM. Thiết bị mô phỏng dùng MQTT qua WebSocket để đọc và cập nhật named shadow deviceState của Classroom-AC-01.
+Trong phiên [ngày 20/12/2026 tại us-east-1](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L1-L5), điều hòa `Classroom-AC-01` bắt đầu ở phiên bản Shadow 4. Để kiểm tra lệnh có được giữ lại hay không, em đối chiếu trạng thái lúc mất kết nối với bản tin đầu tiên sau khi kết nối lại.
 
-|Bước kiểm tra|Kết quả ghi trong mqtt.log|
-|---|---|
-|Ngắt kết nối MQTT|Sau khi ngắt, em gửi lệnh bật Cool ở 24 °C. Sau 3 giây, desired đã có lệnh, reported vẫn là giá trị mặc định và delta còn đủ ba trường.|
-|Kết nối lại|Thiết bị đăng ký nhận phản hồi rồi gửi yêu cầu get để lấy lệnh còn chờ. Sau khi thiết bị ghi reported, delta biến mất ở phiên bản 6.|
-|Đổi chế độ trực tuyến|Thiết bị nhận delta qua MQTT. Dry được xác nhận ở phiên bản 8, Fan ở phiên bản 10.|
-|Kiểm tra quyền và dữ liệu|GET ẩn danh trả 403. Lệnh đặt 40 °C trả 400. Hai mẫu 27,5 °C và 62% đọc lại đúng từ DynamoDB.|
+| Thời điểm UTC | Kết quả quan sát | Minh chứng |
+|---|---|---|
+| 12:16:58 · Đang chờ | `desired` yêu cầu bật Cool ở 24 °C. `reported` chỉ có trường `welcome`, còn `delta` vẫn giữ đủ nguồn, nhiệt độ và chế độ. | [OFFLINE PENDING](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L15) |
+| 12:16:58 · Kết nối lại | Ngay sau MQTT CONNECT, thiết bị nhận đúng lệnh Cool ở 24 °C tại phiên bản 5. Nhật ký ghi xác nhận ở phiên bản 6. | [Cool, dòng 16–19](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L16-L19) |
+| 12:16:58 · Chuyển sang Dry | Thiết bị nhận Dry ở phiên bản 7 và xác nhận ở phiên bản 8. | [Dry, dòng 20–23](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L20-L23) |
+| 12:16:59 · Chuyển sang Fan | Thiết bị nhận Fan ở phiên bản 9 và xác nhận ở phiên bản 10. | [Fan, dòng 24–27](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L24-L27) |
 
-### Đối chiếu log và dọn tài nguyên
+Trong lần thử này, lệnh Cool vẫn còn sau khi kết nối lại. Có thể kiểm tra bằng cách so sánh ba giá trị `ON`, `24` và `cool` ở [dòng 15 và dòng 17](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L15-L17).
 
-Trong nhóm /aws/lambda/ClassroomW3-5648f958, yêu cầu GET điều hòa có RequestId 7cc496c7-566e-4773-9723-ff1bd7aac3c8. Có thể tìm cùng mã trong mqtt.log và cloudwatch.json. Nhật ký dùng UTC, chậm hơn giờ Việt Nam 7 giờ.
+### Đối chiếu một yêu cầu trên CloudWatch
 
-Em khôi phục ba shadow đã thay đổi và gửi yêu cầu xóa API, Lambda, bảng DynamoDB cùng tệp thử. Bucket website đã được xóa lúc 19 giờ 19 phút 48 giây nên hai URL chỉ có giá trị đối chiếu. Nhóm log được xóa sau khi xuất dữ liệu. Lab hiển thị 0/50 USD, chi phí cuối kỳ cần kiểm tra lại.
+Em lấy RequestId `7cc496c7-566e-4773-9723-ff1bd7aac3c8` từ [dòng 32 của mqtt.log](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L32) rồi tìm trong [cloudwatch.json, dòng 35–38](Evidences_Week3_NguyenDangGiaBao/cloudwatch.json#L35-L38). Cả hai tệp đều ghi thao tác GET trên `Classroom-AC-01`. Mã này giúp xác định đúng lần đọc trạng thái điều hòa. Các lần xác nhận chế độ được ghi riêng trong bảng trên.
+
+### Kiểm tra dữ liệu và kết thúc phiên
+
+- [Nhật ký API, dòng 9–11](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L9-L11) ghi GET đèn có chữ ký trả 200, GET ẩn danh trả 403 và PUT điều hòa trả 400. Nhật ký không ghi giá trị nhiệt độ của yêu cầu bị từ chối.
+- [Hai dòng DDB VERIFIED](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L28-L31) ghi giá trị 27,5 cho cảm biến nhiệt độ và 62 cho cảm biến độ ẩm.
+- [Cuối nhật ký MQTT](Evidences_Week3_NguyenDangGiaBao/mqtt.log#L33-L40), ba dòng RESTORED ghi nhận việc khôi phục điều hòa và hai cảm biến. Các dòng DELETE REQUEST OK xác nhận đã gửi yêu cầu xóa API, Lambda, bảng DynamoDB và tệp thử trên S3.
+- [Nhật ký website, dòng 7–8](Evidences_Week3_NguyenDangGiaBao/site.log#L7-L8) ghi bucket đã được xóa lúc 12:19:48 UTC. Đến 12:20:02 UTC, nhật ký CloudWatch đã được lưu và nhóm log đã được xóa.
 
 ### Các commit trên nhánh NguyenDangGiaBao_24110007
 
