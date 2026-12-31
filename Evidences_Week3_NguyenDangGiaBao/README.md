@@ -1,6 +1,6 @@
 # Minh chứng tuần 3 · Nguyễn Đặng Gia Bảo · 24110007
 
-[Quay lại mục 6](../README_week3.md#19-quy-trình-kiểm-thử-tuần-3)
+[Mục 5 · MQTT và CloudWatch](../README_week3.md#5-kiểm-thử-thêm-mqtt-và-theo-dõi-trên-cloudwatch) · [Quay lại mục 6](../README_week3.md#6-quy-trình-kiểm-thử-tuần-3)
 
 ## 6.1. Xác định phiên kiểm thử
 
