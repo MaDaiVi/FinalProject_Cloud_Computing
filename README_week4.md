@@ -56,7 +56,7 @@ Lần kiểm tra 04:15:51 UTC còn nhóm log Lambda được tạo muộn. Sau k
 ## 5. Đối soát và phạm vi
 
 - Minh chứng tuần 2 trên main được phân theo [Bảo](Evidences_Week2_NguyenDangGiaBao/) và [Vĩ](Evidences_Week2_MaDaiVi/). Nhật ký tuần 4 trong bài này thuộc phiên lab của Bảo. Ảnh giao diện tuần 3 là ảnh chung.
-- Phần AWS dùng client kiểm thử có chữ ký. Web 3D và API IAM được kiểm tra riêng. Chưa xác nhận luồng trình duyệt → API IAM → thiết bị trong cùng một phiên.
+- Phần AWS ở mục 2 dùng client kiểm thử có chữ ký; luồng đầy đủ **trình duyệt trên S3 → API Gateway có SigV4 → Lambda → IoT Core Shadow → MQTT Simulator → phản hồi mô hình 3D** đã được kiểm thử bổ sung trong phiên `ClassroomE2E-bb5af6e3` (`31/12/2026`, `07:31:16–07:33:22 UTC`, xem `TC-20` ở mục 7).
 - Vĩ tổng hợp giờ thực tế và phần việc của từng người trong worklog nhóm. Chưa có số giờ tuần 4 để đối chiếu tại đây.
 - AI hỗ trợ hợp nhất mã, viết kiểm thử, chạy lệnh trên lab của Bảo, tổng hợp log, soạn báo cáo và dựng video minh họa. Kết quả AWS có thể tra trực tiếp theo thời gian và tên phiên ở trên.
 
@@ -79,8 +79,8 @@ Phần này tổng hợp toàn bộ kết quả kiểm thử từ **Tuần 1 đ�
 | [Tuần 1](README_week1.md) | AWS `us-east-1` + `localhost:5173` (prototype) | 3 / 3 | 4 Things, 4 Named Shadows `deviceState`; DynamoDB quan sát 50 mẫu nhiệt độ (`27,0–31,2 °C`), 50 mẫu độ ẩm (`51,1–77,0%`) và 9 bản ghi ở đợt thử đầu | Chưa triển khai S3 hosting; chưa có log dọn tài nguyên riêng |
 | [Tuần 2](README_week2.md) | CloudShell `923441810848`, phiên `ClassroomW2-61735928` (`18/12/2026`, UTC) + VS Code / CloudWatch | 6 / 6 | Đồng bộ HTTPS: đèn **368 ms** (v2→v3), máy lạnh **350 ms** (v2→v3); cảm biến `27,5 / 28,5 °C` và `62 / 63%`; CloudWatch ghi `29 °C`, `31,2 °C`, `56,1%`, `71,6%`, `52%` | Khôi phục 4 Shadow, gửi xóa 4 tài nguyên tạm; Learner Lab hiển thị `0 / 50 USD` |
 | [Tuần 3](README_week3.md) | CloudShell `923441810848`, phiên `ClassroomW3-5648f958` (`20/12/2026`, UTC) + S3 Website | 5 / 5 | S3 trả HTTP `200` cho `index.html`, `app.js`, `app.css`; MQTT xác nhận `Cool` (v5→v6), `Dry` (v7→v8), `Fan` (v9→v10); CloudWatch **11 lượt gọi Lambda** (Init `523,27 ms`, warm `1,80–153,49 ms`, trung bình warm `49,31 ms`, RAM tối đa `90–91 / 256 MB`) | Xóa bucket tạm `classroom-demo-d3690992fb27` lúc `12:19:48 UTC`; lưu và xóa log group CloudWatch lúc `12:20:02 UTC` |
-| [Tuần 4](README_week4.md) | CloudShell `923441810848`, phiên `ClassroomW4-82d8cb29` (`31/12/2026`, UTC) + kiểm thử cục bộ | 5 / 6 | MQTT trực tuyến 4 lệnh: `Dry` **417 ms**, `Fan` **365 ms**, `Auto` **451 ms**, `OFF` **314 ms** (trung bình **386,75 ms**); `Cool` sau nối lại **238 ms**; kiểm thử cục bộ **14/14** (10 JS + 4 Python trong `0,007 s`) | Kiểm tra lúc `04:16:17 UTC`: Lambda `[]`, API `[]`, DynamoDB `[]`, Logs `[]`, S3 `0`; Learner Lab hiển thị `0 / 50 USD` |
-| **Tổng 4 tuần** | **AWS Learner Lab `us-east-1` + cục bộ** | **19 / 20** | **19 ca PASS** có minh chứng đầy đủ; **1 ca chưa kiểm thử** (`TC-20` End-to-End S3 → API SigV4 → thiết bị trong cùng phiên) | Không còn tài nguyên tạm tồn dư sau phiên tuần 4 |
+| [Tuần 4](README_week4.md) | CloudShell `923441810848`, phiên `ClassroomW4-82d8cb29` + phiên E2E `ClassroomE2E-bb5af6e3` (`31/12/2026`, UTC) + kiểm thử cục bộ | 6 / 6 | MQTT trực tuyến 4 lệnh: `Dry` **417 ms**, `Fan` **365 ms**, `Auto` **451 ms**, `OFF` **314 ms** (TB **386,75 ms**); `Cool` sau nối lại **238 ms**; kiểm thử cục bộ **14/14** (`0,007 s`); E2E trình duyệt S3 → API SigV4 (`403` ẩn danh / `200` có ký) → MQTT Simulator: `Light ON` **1.610 ms**, chuỗi `AC Cool 24 °C` **8.468 ms**, `AC Dry` **1.625 ms** (`5` sự kiện MQTT) | Cả hai phiên tuần 4 (`04:16:17 UTC` và `07:33:22 UTC`) đều xác nhận sạch tài nguyên: Lambda `[]`, API `[]`, DynamoDB `[]`, Logs `[]`, S3 `0`/`[]`; Learner Lab hiển thị `0 / 50 USD` |
+| **Tổng 4 tuần** | **AWS Learner Lab `us-east-1` + cục bộ + trình duyệt S3** | **20 / 20** | **20/20 ca PASS** có minh chứng đầy đủ (log, ảnh chụp, video và mã SHA-256 đối chiếu) | Không còn tài nguyên tạm tồn dư sau cả hai phiên tuần 4 |
 
 ### 7.2. Ma trận Test Case kiểm thử tổng thể 4 tuần
 
@@ -105,7 +105,7 @@ Phần này tổng hợp toàn bộ kết quả kiểm thử từ **Tuần 1 đ�
 | `TC-17` | Tuần 4 | Đo độ trễ xác nhận 4 lệnh điều hòa trực tuyến qua MQTT (`Dry`, `Fan`, `Auto`, `OFF`) | Mỗi lệnh nhận và xác nhận đúng 1 lần theo phiên bản tăng dần | `Dry` 417 ms (v15), `Fan` 365 ms (v17), `Auto` 451 ms (v19), `OFF` 314 ms (v21); TB **386,75 ms** | ✅ PASS | [aws-week4.log, dòng 21–36](Evidences_Week4_NguyenDangGiaBao/aws-week4.log#L21-L36) |
 | `TC-18` | Tuần 4 | Bật/tắt đèn (`ON 70`, `OFF 0`), ghi cảm biến (`27,5 °C`, `62%`) và đối chiếu CloudWatch | Đèn khớp 2 trạng thái, cảm biến lưu DynamoDB, CloudWatch ghi `RequestId` | `LIGHT CONFIRMED ON 70` / `OFF 0`, `DDB VERIFIED` x2, `CLOUDWATCH 0176e7db-...` | ✅ PASS | [aws-week4.log, dòng 37–49](Evidences_Week4_NguyenDangGiaBao/aws-week4.log#L37-L49) |
 | `TC-19` | Tuần 4 | Chạy bộ kiểm thử tự động cục bộ (`node tests/dashboard.mjs` & `python tests/test_shadow.py`) và kiểm tra dọn tài nguyên AWS | 10 ca JS + 4 ca Python đạt; sau khi xóa không còn tài nguyên tạm | **10/10 JS PASS**, **4/4 Python OK** (`0,007 s`); kiểm tra `04:16:17 UTC` tất cả danh sách tài nguyên đều rỗng (`[]` / `0`) | ✅ PASS | [local.txt](Evidences_Week4_NguyenDangGiaBao/local.txt#L1-L20) · [cleanup4.txt, dòng 18–32](Evidences_Week4_NguyenDangGiaBao/cleanup4.txt#L18-L32) |
-| `TC-20` | Tuần 4 | Kiểm thử End-to-End trực tiếp từ trình duyệt (website S3) → API Gateway có SigV4 → thiết bị qua AWS trong cùng một phiên | Thao tác trên trình duyệt đồng bộ tới thiết bị qua API IAM và phản hồi lại 3D | Chưa chạy trong cùng một phiên (trình duyệt 3D và API SigV4 hiện được kiểm thử tách biệt); cần mở Learner Lab chạy thật trước khi ghi nhận PASS | ⚠️ CHƯA KIỂM THỬ | [Mục 5 · Đối soát và phạm vi](#5-đối-soát-và-phạm-vi) |
+| `TC-20` | Tuần 4 | Kiểm thử End-to-End trực tiếp từ trình duyệt (website S3) → API Gateway có SigV4 → Lambda → IoT Core → MQTT Simulator → phản hồi 3D trong cùng phiên `ClassroomE2E-bb5af6e3` | Trình duyệt bị chặn khi gọi ẩn danh (`403`), đọc được khi ký SigV4 (`200`), điều khiển đèn & điều hòa trên 3D đồng bộ qua MQTT thật và dọn sạch tài nguyên | Từ Edge mở S3 (`classroom-e2e-bb5af6e3`): `GET` ẩn danh trả `403`, có SigV4 trả `200`, hiển thị `API trực tuyến`, `27.5 °C`, `62 %`; bấm `Light ON` xác nhận sau **1.610 ms** (v19), chuỗi `AC ON → 24 °C → Cool` sau **8.468 ms** (v30→v34), `AC Dry` sau **1.625 ms** (v36), CloudWatch ghi `e84fc10a-...`; dọn sạch 100% tài nguyên lúc `07:33:22 UTC` | ✅ PASS | [e2e-tc20.log, dòng 19–41](Evidences_Week4_NguyenDangGiaBao/e2e-tc20.log#L19-L41) · [cleanup-tc20.txt](Evidences_Week4_NguyenDangGiaBao/cleanup-tc20.txt) · [e2e_cool.png](Evidences_Week4_NguyenDangGiaBao/e2e_cool.png) · [e2e_dry.png](Evidences_Week4_NguyenDangGiaBao/e2e_dry.png) |
 
 ### 7.3. Minh chứng hình ảnh và tệp gốc qua các tuần
 
@@ -128,15 +128,22 @@ Phần này tổng hợp toàn bộ kết quả kiểm thử từ **Tuần 1 đ�
 | **Fan (24 °C)** · Hạt trắng dao động ngang | ![Giao diện Fan](Evidences_Week3_NguyenDangGiaBao/fan.jpg) |
 | **Auto (24 °C)** · Hạt xanh ngọc tốc độ trung bình | ![Giao diện Auto](Evidences_Week3_NguyenDangGiaBao/auto.jpg) |
 
-#### Tuần 4 · Nhật ký AWS, kiểm thử cục bộ, dọn tài nguyên và video demo
+#### Tuần 4 · Nhật ký AWS, kiểm thử cục bộ, E2E trình duyệt S3, dọn tài nguyên và video demo
+
+| Trạng thái E2E thực tế trên trình duyệt S3 (`ClassroomE2E-bb5af6e3`) | Hình ảnh minh chứng |
+|---|---|
+| **Light ON + AC Cool 24 °C (`14:32:49`)** · `API trực tuyến`, `27.5 °C`, `62 %`, hạt xanh cyan sau khi MQTT Simulator xác nhận `reported` | ![E2E Cool trên S3](Evidences_Week4_NguyenDangGiaBao/e2e_cool.png) |
+| **Light ON + AC Dry 24 °C (`14:32:53`)** · Chuyển chế độ trực tiếp trên trình duyệt, xác nhận qua MQTT sau `1.625 ms` | ![E2E Dry trên S3](Evidences_Week4_NguyenDangGiaBao/e2e_dry.png) |
 
 - [aws-week4.log](Evidences_Week4_NguyenDangGiaBao/aws-week4.log) — Nhật ký CloudShell ngày `31/12/2026` (`SHA-256: dec57f4cd82a14a453ae2ef7b0feb6626402e684932c5256eea07ade7ab483b1`).
+- [e2e-tc20.log](Evidences_Week4_NguyenDangGiaBao/e2e-tc20.log) — Nhật ký phiên End-to-End `ClassroomE2E-bb5af6e3` (`31/12/2026`, `07:31:16–07:33:06 UTC`, `SHA-256: d19352cc9b96b01b5c3fee978721d8b285e8e5154fbf19e2fa88ae933c1509b2`).
 - [local.txt](Evidences_Week4_NguyenDangGiaBao/local.txt) — Kết quả `10/10` kiểm thử JavaScript và `4/4` kiểm thử Python (`0,007 s`).
-- [cleanup4.txt](Evidences_Week4_NguyenDangGiaBao/cleanup4.txt) — Kiểm tra tài nguyên còn lại lúc `04:15:51 UTC` và xác nhận sạch tài nguyên lúc `04:16:17 UTC`.
+- [cleanup4.txt](Evidences_Week4_NguyenDangGiaBao/cleanup4.txt) — Xác nhận sạch tài nguyên phiên `ClassroomW4-82d8cb29` lúc `04:16:17 UTC`.
+- [cleanup-tc20.txt](Evidences_Week4_NguyenDangGiaBao/cleanup-tc20.txt) — Xác nhận sạch tài nguyên phiên `ClassroomE2E-bb5af6e3` lúc `07:33:22 UTC` (`Lambda []`, `API []`, `DynamoDB []`, `Logs []`, `S3 []`).
 - [demo.mp4](Evidences_Week4_NguyenDangGiaBao/demo.mp4) — Video minh họa dài 1 phút 21 giây (dùng ảnh giao diện tuần 3 và số liệu tuần 4).
 - [Mục lục minh chứng tuần 4](Evidences_Week4_NguyenDangGiaBao/README.md) — Đối chiếu nhanh các tệp minh chứng với từng ca kiểm thử.
 
 ### 7.4. Tổng kết đánh giá kiểm thử 4 tuần
 
-- **Đã xác minh ổn định (`19/20` ca PASS):** Luồng đồng bộ Device Shadow (`desired` / `reported` / `delta`), giữ lệnh khi thiết bị mất mạng MQTT và tự đồng bộ lại sau khi nối lại, phân quyền API (`200 / 403 / 404 / 400`), lưu lịch sử cảm biến trên DynamoDB, giám sát CloudWatch Logs, hiệu ứng 3D cho 4 chế độ điều hòa + trạng thái chờ xác nhận, tối ưu tạm dừng polling khi ẩn tab và dọn sạch tài nguyên AWS sau thử nghiệm.
-- **Điểm mở duy nhất (`1/20` ca chưa kiểm thử):** `TC-20` (điều khiển trực tiếp từ trình duyệt trên S3 qua API Gateway yêu cầu SigV4 tới thiết bị trong cùng một phiên). Khi triển khai phiên chạy dài hạn hoặc mở lại Learner Lab, cần bổ sung xác thực phía trình duyệt và chạy kiểm thử xuyên suốt để đóng ca này.
+- **Hoàn thành `20/20` ca kiểm thử (`100% PASS` có minh chứng):** Toàn bộ các lớp của hệ thống — từ 4 IoT Things & Named Shadows (`deviceState`), giữ lệnh khi thiết bị mất mạng MQTT và tự đồng bộ lại sau khi nối lại, phân quyền API SigV4 (`200 / 403 / 404 / 400`), lưu lịch sử cảm biến DynamoDB, giám sát CloudWatch Logs, hiệu ứng 3D 4 chế độ điều hòa + trạng thái chờ xác nhận, kiểm thử tự động cục bộ `14/14`, tối ưu tạm dừng polling khi ẩn tab, đến luồng End-to-End xuyên suốt **trình duyệt trên S3 → API Gateway SigV4 → Lambda → IoT Core → MQTT Simulator → mô hình 3D (`TC-20`)** — đều đã được chạy thực tế và đối chiếu bằng ảnh chụp, nhật ký và mã băm SHA-256.
+- **Tài nguyên & chi phí:** Cả hai phiên kiểm thử AWS ngày `31/12/2026` đều đã khôi phục 4 Device Shadow về trạng thái nền và xác nhận `0` tài nguyên tạm tồn dư sau khi xóa. Lưu ý cho triển khai dài hạn (Phase 2–3): thay thế phiên ký SigV4 tạm thời trên trình duyệt bằng cơ chế xác thực người dùng chuẩn (như Amazon Cognito Identity Pool) để cấp chứng chỉ tạm an toàn.

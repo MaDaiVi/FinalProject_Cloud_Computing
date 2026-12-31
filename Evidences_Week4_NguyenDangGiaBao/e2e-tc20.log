@@ -1,0 +1,50 @@
+2026-12-31T07:31:16+00:00 ACCOUNT 923441810848 us-east-1 {'Project': 'ClassroomDigitalTwin', 'Owner': '24110007'}
+2026-12-31T07:31:20+00:00 BASE Classroom-Light-01 deviceState 18 {'desired': {'welcome': 'aws-iot'}, 'reported': {'welcome': 'aws-iot'}}
+2026-12-31T07:31:20+00:00 BASE Classroom-AC-01 deviceState 29 {'desired': {'welcome': 'aws-iot'}, 'reported': {'welcome': 'aws-iot'}}
+2026-12-31T07:31:20+00:00 BASE Classroom-Temperature-01 deviceState 22 {'desired': {'welcome': 'aws-iot'}, 'reported': {'welcome': 'aws-iot'}}
+2026-12-31T07:31:20+00:00 BASE Classroom-Humidity-01 deviceState 22 {'desired': {'welcome': 'aws-iot'}, 'reported': {'welcome': 'aws-iot'}}
+2026-12-31T07:31:31+00:00 DDB ACTIVE ClassroomE2E-bb5af6e3
+2026-12-31T07:31:36+00:00 LAMBDA ACTIVE ClassroomE2E-bb5af6e3
+2026-12-31T07:31:40+00:00 API READY l07n07t39c https://l07n07t39c.execute-api.us-east-1.amazonaws.com CORS http://classroom-e2e-bb5af6e3.s3-website-us-east-1.amazonaws.com
+2026-12-31T07:32:15+00:00 WEBSITE READY http://classroom-e2e-bb5af6e3.s3-website-us-east-1.amazonaws.com/
+2026-12-31T07:32:24+00:00 S3 HTTP 200 index.html
+2026-12-31T07:32:25+00:00 S3 HTTP 200 sigv4.js
+2026-12-31T07:32:25+00:00 S3 HTTP 200 app.js
+2026-12-31T07:32:26+00:00 S3 HTTP 200 app.css
+2026-12-31T07:32:27+00:00 SENSOR SEEDED Classroom-Temperature-01 temperature 27.5 v23
+2026-12-31T07:32:28+00:00 SENSOR SEEDED Classroom-Humidity-01 humidity 62 v23
+2026-12-31T07:32:29+00:00 MQTT SIMULATOR CONNECTED ClassroomE2E-bb5af6e3
+2026-12-31T07:32:30+00:00 MQTT SUBSCRIBED $aws/things/Classroom-Light-01/shadow/name/deviceState/update/delta
+2026-12-31T07:32:30+00:00 MQTT SUBSCRIBED $aws/things/Classroom-AC-01/shadow/name/deviceState/update/delta
+2026-12-31T07:32:35+00:00 BROWSER PAGE INFO {'href': 'https://classroom-e2e-bb5af6e3.s3.us-east-1.amazonaws.com/index.html', 'title': 'Classroom Digital Twin · E2E', 'api': 'https://l07n07t39c.execute-api.us-east-1.amazonaws.com', 'errs': [], 'hasStatus': True}
+2026-12-31T07:32:36+00:00 CORS PREFLIGHT 204 ACAO: http://classroom-e2e-bb5af6e3.s3-website-us-east-1.amazonaws.com ACAH: authorization,content-type,x-amz-date,x-amz-security-token
+2026-12-31T07:32:37+00:00 API UNSIGNED GET STATUS 403
+2026-12-31T07:32:37+00:00 BROWSER UNSIGNED GET RESULT HTTP_403
+2026-12-31T07:32:38+00:00 BROWSER SIGNED GET RESULT HTTP_200
+2026-12-31T07:32:39+00:00 BROWSER SIGNED INITIAL LOAD {'status': 'API trực tuyến', 'temp': '27.5 °C', 'hum': '62 %', 'errs': []}
+2026-12-31T07:32:40+00:00 MQTT SIMULATOR RX DELTA Classroom-Light-01 v19 {'power': 'ON'}
+2026-12-31T07:32:40+00:00 MQTT SIMULATOR PUBLISHED REPORTED Classroom-Light-01 v19 {'power': 'ON'}
+2026-12-31T07:32:41+00:00 BROWSER E2E LIGHT ON CONFIRMED ON ms 1610
+2026-12-31T07:32:41+00:00 MQTT SIMULATOR RX DELTA Classroom-AC-01 v30 {'power': 'ON'}
+2026-12-31T07:32:42+00:00 MQTT SIMULATOR PUBLISHED REPORTED Classroom-AC-01 v30 {'power': 'ON'}
+2026-12-31T07:32:44+00:00 MQTT SIMULATOR RX DELTA Classroom-AC-01 v32 {'temperature': 24}
+2026-12-31T07:32:44+00:00 MQTT SIMULATOR PUBLISHED REPORTED Classroom-AC-01 v32 {'temperature': 24}
+2026-12-31T07:32:46+00:00 MQTT SIMULATOR RX DELTA Classroom-AC-01 v34 {'mode': 'cool'}
+2026-12-31T07:32:47+00:00 MQTT SIMULATOR PUBLISHED REPORTED Classroom-AC-01 v34 {'mode': 'cool'}
+2026-12-31T07:32:49+00:00 BROWSER E2E AC COOL CONFIRMED {'s': 'ON', 'm': 'cool'} ms 8468
+2026-12-31T07:32:51+00:00 SCREENSHOT SAVED e2e_cool.png
+2026-12-31T07:32:52+00:00 MQTT SIMULATOR RX DELTA Classroom-AC-01 v36 {'mode': 'dry'}
+2026-12-31T07:32:52+00:00 MQTT SIMULATOR PUBLISHED REPORTED Classroom-AC-01 v36 {'mode': 'dry'}
+2026-12-31T07:32:53+00:00 BROWSER E2E AC DRY CONFIRMED {'s': 'ON', 'm': 'dry'} ms 1625
+2026-12-31T07:32:55+00:00 SCREENSHOT SAVED e2e_dry.png
+2026-12-31T07:32:57+00:00 CLOUDWATCH ClassroomE2E-bb5af6e3 e84fc10a-8c63-4225-9ff8-862e25086455 Classroom-AC-01 GET
+2026-12-31T07:32:57+00:00 E2E TEST COMPLETE MQTT_EVENTS 5
+2026-12-31T07:32:58+00:00 RESTORED Classroom-Temperature-01
+2026-12-31T07:32:58+00:00 RESTORED Classroom-Humidity-01
+2026-12-31T07:32:59+00:00 RESTORED Classroom-Light-01
+2026-12-31T07:33:00+00:00 RESTORED Classroom-AC-01
+2026-12-31T07:33:03+00:00 DELETE REQUEST OK S3 website bucket
+2026-12-31T07:33:04+00:00 DELETE REQUEST OK API
+2026-12-31T07:33:04+00:00 DELETE REQUEST OK Lambda
+2026-12-31T07:33:06+00:00 DELETE REQUEST OK CloudWatch log group
+2026-12-31T07:33:06+00:00 DELETE REQUEST OK DynamoDB
